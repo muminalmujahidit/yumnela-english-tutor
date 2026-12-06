@@ -73,12 +73,32 @@ label{display:block;margin:12px 0 6px;font-weight:bold;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e3e8f2}
 .hidden{display:none}
+
+.bot{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:#2459d3;display:flex;align-items:center;justify-content:center;transition:background .25s}
+.face{width:58px;height:46px;background:#e8f1ff;border-radius:16px;position:relative}
+.eye{position:absolute;top:13px;width:9px;height:9px;border-radius:50%;background:#172b4d}
+.eye:nth-child(1){left:13px}
+.eye:nth-child(2){right:13px}
+.mouth{position:absolute;left:50%;bottom:9px;width:20px;height:6px;margin-left:-10px;border-radius:0 0 10px 10px;background:#172b4d}
+.bot.listening{background:#087c65;animation:pulse 1.2s infinite}
+.bot.thinking{background:#8a5cf0}
+.bot.thinking .eye{animation:blink .8s infinite}
+.bot.speaking{background:#2459d3}
+.bot.speaking .mouth{animation:talk .28s infinite alternate}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3ddc9a88}100%{box-shadow:0 0 0 20px #3ddc9a00}}
+@keyframes blink{50%{transform:scaleY(.1)}}
+@keyframes talk{to{height:15px}}
+details{margin-top:14px}
+summary{cursor:pointer;color:#5b6b86;font-size:14px}
 </style>
 </head>
 <body>
 <header>
+<div id="bot" class="bot idle" aria-hidden="true">
+ <div class="face"><span class="eye"></span><span class="eye"></span><span class="mouth"></span></div>
+</div>
 <h2>Yumnela English Tutor</h2>
-<p>Your Personal AI English Teacher</p>
+<p id="botState">Your Personal AI English Teacher</p>
 </header>
 
 <nav id="nav">
@@ -95,11 +115,6 @@ label{display:block;margin:12px 0 6px;font-weight:bold;font-size:14px}
 
  <!-- ============ CHAT ============ -->
  <section class="tab active" id="tab-chat">
-  <div class="notice" id="notice">
-   প্রথমে <b>⚙ Settings</b>-এ তোমার Worker-এর URL বসাতে হবে, তারপর AI কাজ করবে।
-   <div class="row"><button id="goSettings" class="small">⚙ Settings খোলো</button></div>
-  </div>
-
   <div id="chat">
    <div class="msg ai">
 Hello! I am your personal English teacher.
@@ -117,7 +132,8 @@ Let's learn English together!
    <button id="send">Send</button>
   </div>
 
-  <button class="voice" id="mic">🎙 Start Speaking</button>
+  <button class="voice" id="convo" style="background:#7a3dd8">🗣 কথোপকথন শুরু করো (হাত না লাগিয়ে কথা বলো)</button>
+  <button class="voice" id="mic" style="margin-top:8px">🎙 Start Speaking</button>
   <div class="controls">
    <button class="small" id="stop" style="flex:1">Stop Voice</button>
    <button class="small" id="clear" style="flex:1">Clear Chat</button>
@@ -165,8 +181,6 @@ Let's learn English together!
  <!-- ============ SETTINGS ============ -->
  <section class="tab" id="tab-settings">
   <h3>⚙ Settings</h3>
-  <label for="setUrl">Worker URL (https://… দিয়ে শুরু)</label>
-  <input type="url" id="setUrl" placeholder="https://yumnela-english-tutor.<তোমার-নাম>.workers.dev">
   <label for="setName">তোমার নাম</label>
   <input type="text" id="setName" placeholder="Mumin">
   <label><input type="checkbox" id="setAuto"> সব উত্তর নিজে থেকে পড়ে শোনাও (Voice-এ প্রশ্ন করলে সবসময় শোনাবে)</label>
@@ -175,6 +189,10 @@ Let's learn English together!
    <button id="testConn" class="small">🔌 Connection পরীক্ষা</button>
   </div>
   <div class="box" id="testResult" style="display:none"></div>
+  <details>
+   <summary>উন্নত (সাধারণত লাগে না): আলাদা জায়গায় হোস্ট করলে Worker URL</summary>
+   <input type="url" id="setUrl" placeholder="খালি রাখো — অ্যাপ নিজেই সঠিক জায়গা খুঁজে নেবে">
+  </details>
   <hr>
   <div class="row">
    <button id="exportBtn" class="small">⬇ Progress Backup</button>
@@ -278,8 +296,6 @@ function showTab(name){
  if(name === "settings") fillSettings();
 }
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-$("goSettings").onclick = () => showTab("settings");
-function refreshNotice(){ $("notice").style.display = S.url ? "none" : "block"; }
 
 /* ---------------- speech output (TTS) ---------------- */
 function pickVoice(){
@@ -288,25 +304,48 @@ function pickVoice(){
   return vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
  }catch(e){ return null; }
 }
-function speakEnglish(text){
- if(!("speechSynthesis" in window)) return;
+const BOT_TEXT = {idle:"Your Personal AI English Teacher", listening:"আমি শুনছি… বলো", thinking:"ভাবছি…", speaking:"আমি বলছি…"};
+function avatar(state){
+ $("bot").className = "bot " + state;
+ $("botState").textContent = BOT_TEXT[state] || BOT_TEXT.idle;
+}
+let ttsActive = false, ttsToken = 0;
+function stopSpeaking(){
+ ttsToken++; ttsActive = false;
+ try{ speechSynthesis.cancel(); }catch(e){}
+}
+function speakEnglish(text, done){
+ const finishNow = () => { if(done) done(); };
+ if(!("speechSynthesis" in window)){ finishNow(); return; }
  let clean = String(text||"")
   .replace(/#LOG[\s\S]*$/, " ")
-  .replace(/[ঀ-৿]+/g, " ")
+  .replace(/[\u0980-\u09FF]+/g, " ")
   .replace(/[*#`_~>|]/g, " ")
   .replace(/\p{Extended_Pictographic}/gu, " ")
   .replace(/\s+/g, " ").trim();
- if(!/[A-Za-z]/.test(clean)) return;
- speechSynthesis.cancel();
- const parts = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+ if(!/[A-Za-z]/.test(clean)){ finishNow(); return; }
+ stopSpeaking();
+ const token = ttsToken;
+ ttsActive = true;
+ let ended = false;
+ const end = () => {
+  if(ended || token !== ttsToken) return;
+  ended = true; ttsActive = false;
+  if(!busy) avatar("idle");
+  finishNow();
+ };
+ const parts = (clean.match(/[^.!?]+[.!?]*/g) || [clean]).map(p => p.trim()).filter(Boolean);
  const voice = pickVoice();
- parts.forEach(p => {
-  p = p.trim(); if(!p) return;
+ parts.forEach((p, i) => {
   const u = new SpeechSynthesisUtterance(p);
   u.lang = "en-US"; u.rate = 0.85;
   if(voice) u.voice = voice;
+  u.onstart = () => { if(token === ttsToken) avatar("speaking"); };
+  if(i === parts.length - 1){ u.onend = end; u.onerror = end; }
   speechSynthesis.speak(u);
  });
+ // safety net: some phones never fire onend
+ setTimeout(end, Math.min(60000, clean.length * 110 + 4000));
 }
 
 /* ---------------- speech input (STT) ---------------- */
@@ -333,26 +372,30 @@ function listen(cb){
  try{ speechSynthesis.cancel(); }catch(e){}
  const r = new SR();
  rec = r;
+ let got = false, fatal = false;
  r.lang = "en-US"; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
- r.onstart = () => cb.start && cb.start();
+ r.onstart = () => { avatar("listening"); cb.start && cb.start(); };
  r.onresult = e => {
   const best = e.results[0][0];
+  got = true;
   cb.result(best.transcript, best.confidence);
  };
- r.onerror = e => { setStatus(sttError(e.error)); };
- r.onend = () => { if(rec === r) rec = null; cb.end && cb.end(); };
+ r.onerror = e => {
+  setStatus(sttError(e.error));
+  if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)) fatal = true;
+ };
+ r.onend = () => { if(rec === r) rec = null; if(!busy && !ttsActive) avatar("idle"); cb.end && cb.end(got, fatal); };
  try{ r.start(); }catch(e){ setStatus(sttError(e.message)); cb.end && cb.end(); }
 }
 
 /* ---------------- AI call (through our Worker) ---------------- */
 function aiError(kind, msg){ const e = new Error(msg); e.kind = kind; return e; }
 async function callAI(messages, maxTokens){
- if(!S.url) throw aiError("nourl", "Worker URL সেট করা নেই।");
  const ctrl = new AbortController();
  const timer = setTimeout(() => ctrl.abort(), 45000);
  let res;
  try{
-  res = await fetch(S.url, {
+  res = await fetch(S.url || "/", {
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages, max_tokens:maxTokens || 600}),
@@ -374,10 +417,9 @@ async function callAI(messages, maxTokens){
 }
 function friendlyError(e){
  switch(e.kind){
-  case "nourl": return "প্রথমে ⚙ Settings-এ Worker URL বসাও।";
   case "network": return e.message === "timeout"
    ? "AI উত্তর দিতে অনেক দেরি করছে (৪৫ সেকেন্ড)। একটু পরে আবার চেষ্টা করো।"
-   : "AI Worker-এ পৌঁছানো যায়নি।\nসম্ভাব্য কারণ: URL ভুল, Worker Deploy হয়নি, ইন্টারনেট নেই, অথবা CORS ব্লক।\n⚙ Settings → 'Connection পরীক্ষা' চাপো।";
+   : "AI-এর সঙ্গে সংযোগ হয়নি। ইন্টারনেট চালু আছে কিনা দেখো, আর অ্যাপটি তোমার Worker-এর লিংক থেকেই খুলেছ কিনা দেখো (ফাইল থেকে সরাসরি খুললে চলবে না)। তারপর আবার চেষ্টা করো।";
   case "quota": return "আজকের ফ্রি AI সীমা শেষ হয়ে গেছে। সীমা প্রতিদিন সকাল ৬টায় (বাংলাদেশ সময়) নতুন হয়। কাল আবার চেষ্টা করো।";
   case "nobinding": return "Worker-এ Workers AI binding (নাম: AI) যোগ করা হয়নি। Settings → Bindings থেকে যোগ করো।";
   case "ai_error": return "AI মডেল এই মুহূর্তে উত্তর দিতে পারছে না। একটু পরে আবার চেষ্টা করো।\n(" + e.message.slice(0,200) + ")";
@@ -408,7 +450,8 @@ Rules:
 4. A message starting with "(Spoken)" came from speech-to-text, so you only see text. Never claim the pronunciation was good or bad because of spelling; say that audio checking is not available.
 5. Keep answers short. Teach one thing at a time and end with one small question or task.
 6. Student memory - recent words: ${m.words}. Recent mistakes: ${m.mist}. Revise them naturally when relevant.
-7. Only if the student made a mistake or learned new words, add as the very last line exactly: #LOG {"fix":[["wrong","right","Bengali note"]],"words":[["word","বাংলা অর্থ"]]} (max 3 items each, valid JSON, never mention this line).`;
+7. Behave like a warm, professional teacher: one small step at a time, then wait for the student's answer.
+8. Only if the student made a mistake or learned new words, add as the very last line exactly: #LOG {"fix":[["wrong","right","Bengali note"]],"words":[["word","বাংলা অর্থ"]]} (max 3 items each, valid JSON, never mention this line).${convo ? "\n9. CONVERSATION MODE (your answer is spoken aloud): reply in at most 3 short sentences, English first, one tiny Bengali help line only if needed, and end with one simple question so the student keeps talking." : ""}`;
 }
 function parseLog(text){
  const i = text.lastIndexOf("#LOG");
@@ -448,6 +491,7 @@ async function askAI(text){
  addMessage(text, "user");
  input.value = "";
  setStatus("AI is thinking...");
+ avatar("thinking");
  $("send").disabled = true;
 
  history.push({role:"user", content: wasVoice ? "(Spoken) " + text : text});
@@ -459,13 +503,17 @@ async function askAI(text){
   addMessage(clean || answer, "ai", true);
   S.msgs++; bump("msgs"); save();
   setStatus("Ready to learn");
-  if(wasVoice || S.autoSpeak) speakEnglish(clean || answer);
+  const spokenText = clean || answer;
+  if(convo){ speakEnglish(spokenText, () => { if(convo) setTimeout(startVoiceTurn, 300); }); }
+  else if(wasVoice || S.autoSpeak) speakEnglish(spokenText);
  }catch(e){
   history.pop();
   addMessage(friendlyError(e), "ai");
   setStatus(e.kind === "network" ? "Connection error" : "Error");
+  if(convo) setConvo(false);
  }finally{
   busy = false;
+  if(!ttsActive && !rec) avatar("idle");
   $("send").disabled = false;
  }
 }
@@ -480,12 +528,39 @@ $("mic").onclick = () => {
   end(){ $("mic").textContent = "🎙 Start Speaking"; }
  });
 };
+let convo = false, convoEmpty = 0;
+function setConvo(on){
+ convo = on; convoEmpty = 0;
+ const b = $("convo");
+ b.textContent = on ? "⏹ কথোপকথন বন্ধ করো" : "🗣 কথোপকথন শুরু করো (হাত না লাগিয়ে কথা বলো)";
+ b.style.background = on ? "#c0392b" : "#7a3dd8";
+ if(on){ startVoiceTurn(); }
+ else { stopListening(); stopSpeaking(); avatar("idle"); }
+}
+function startVoiceTurn(){
+ if(!convo || busy) return;
+ listen({
+  start(){ setStatus("Listening... বলো"); },
+  result(spoken){ convoEmpty = 0; setStatus("You said: " + spoken); voiceInput = true; askAI(spoken); },
+  end(got, fatal){
+   if(!convo || got || busy) return;
+   if(fatal){ setConvo(false); return; }
+   convoEmpty++;
+   if(convoEmpty >= 3){ setConvo(false); setStatus("অনেকক্ষণ কিছু শোনা যায়নি, কথোপকথন বন্ধ করা হয়েছে।"); }
+   else setTimeout(startVoiceTurn, 400);
+  }
+ });
+}
+$("convo").onclick = () => setConvo(!convo);
 $("stop").onclick = () => {
+ setConvo(false);
  stopListening();
- try{ speechSynthesis.cancel(); }catch(e){}
+ stopSpeaking();
+ avatar("idle");
  setStatus("Voice stopped");
 };
 $("clear").onclick = () => {
+ setConvo(false);
  history = [];
  chat.textContent = "";
  addMessage("নতুন Lesson শুরু! What do you want to learn today?", "ai");
@@ -836,13 +911,13 @@ $("saveSettings").onclick = () => {
  S.url = u;
  S.name = $("setName").value.trim() || "Mumin";
  S.autoSpeak = $("setAuto").checked;
- save(); refreshNotice();
+ save();
  setStatus("Settings সংরক্ষিত হয়েছে");
 };
 $("testConn").onclick = async () => {
  const u = cleanUrl($("setUrl").value);
- if(!u){ alert("আগে সঠিক https:// URL বসাও।"); return; }
- S.url = u; save(); refreshNotice();
+ if(u === null){ alert("URL খালি রাখো, অথবা https:// দিয়ে শুরু করো।"); return; }
+ S.url = u; save();
  const out = $("testResult");
  out.style.display = "block";
  out.textContent = "পরীক্ষা চলছে...";
@@ -871,7 +946,7 @@ $("importFile").onchange = async e => {
   const keepUrl = S.url;
   S = normalize(data);
   if(!S.url) S.url = keepUrl;
-  save(); fillSettings(); refreshNotice();
+  save(); fillSettings();
   setStatus("Backup ফেরত আনা হয়েছে");
  }catch(err){ alert("ফাইলটি পড়া যায়নি।"); }
  e.target.value = "";
@@ -886,8 +961,7 @@ $("resetBtn").onclick = () => {
 };
 
 /* ---------------- start ---------------- */
-refreshNotice();
-if(!S.url) showTab("settings");
+
 })();
 </script>
 </body>
