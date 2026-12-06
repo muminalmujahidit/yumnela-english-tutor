@@ -8,7 +8,8 @@
 <style>
 :root{
  --p:#6d3fdc;--pd:#5026b8;--pl:#efe8ff;--bg:#f7f4fd;
- --tx:#241d3b;--sub:#6f6890;--line:#e4dcf5;--card:#ffffff;
+ --tx:#241d3b;--sub:#6f6890;--line:#e4dcf5;--card:#fff;
+ --ok:#2fa561;--okbg:#e3f6ea;--bad:#e5484d;--badbg:#ffe8ea;--gold:#f5a623;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -18,9 +19,8 @@ body{
  font-size:16px;overflow:hidden;
 }
 h3{margin:2px 0 8px;font-size:19px}
-h4{margin:18px 0 8px;font-size:15px;color:var(--sub);letter-spacing:.3px}
+h4{margin:20px 0 8px;font-size:14px;color:var(--sub);letter-spacing:.3px}
 p{line-height:1.7}
-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .sub{color:var(--sub);font-size:14px;line-height:1.6}
 .hidden{display:none!important}
 
@@ -32,17 +32,18 @@ button{
 }
 button:hover{filter:brightness(1.06)}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pd)}
-button:disabled{opacity:.5;cursor:default;transform:none}
+button:disabled{opacity:.45;cursor:default;transform:none;filter:none}
 .small{background:#fff;color:var(--pd);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:10px 14px}
 .small:active{box-shadow:0 0 0 var(--line)}
-.mini{padding:4px 10px;font-size:14px;background:var(--pl);color:var(--pd);box-shadow:none;margin-top:6px;border-radius:10px}
+.wide{width:100%;padding:15px;font-size:16px}
+.mini{padding:4px 10px;font-size:14px;background:var(--pl);color:var(--pd);box-shadow:none;margin:6px 6px 0 0;border-radius:10px}
 .mini:active{transform:scale(.95);box-shadow:none}
-input[type=text]{
- flex:1;min-width:0;width:100%;padding:13px 14px;
+input[type=text],select{
+ width:100%;min-width:0;padding:13px 14px;
  border:2px solid var(--line);border-radius:14px;
  font-size:16px;font-family:inherit;background:#fff;color:var(--tx);
 }
-input[type=text]:focus{outline:none;border-color:var(--p)}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--p)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .icon{
  width:46px;height:46px;flex:0 0 46px;padding:0;border-radius:50%;
@@ -50,9 +51,9 @@ input[type=text]:focus{outline:none;border-color:var(--p)}
  font-size:20px;display:flex;align-items:center;justify-content:center;
 }
 .icon:active{box-shadow:0 0 0 var(--line)}
-.icon.primary{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 3px 0 var(--pd)}
-.icon.on{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 3px 0 var(--pd)}
+.icon.primary,.icon.on{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 3px 0 var(--pd)}
 .icon.rec{background:#f59e0b;border-color:#f59e0b;color:#fff;box-shadow:0 3px 0 #b97708;animation:pulseRec 1s infinite}
+#mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
 /* ---------- layout ---------- */
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -65,12 +66,12 @@ input[type=text]:focus{outline:none;border-color:var(--p)}
 .wordmark{font-weight:800;font-size:23px;color:var(--p);letter-spacing:.3px}
 .wordmark small{display:block;font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.6px;margin-top:-2px}
 .chips{display:flex;gap:8px}
-.chip{background:var(--pl);color:var(--pd);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip{background:var(--pl);color:var(--pd);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:820px;margin:0 auto;padding:12px}
-.tab{display:none;flex:1;min-height:0;overflow-y:auto}
+.tab{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tab.active{display:block;animation:fadeUp .3s ease}
-.tab:not(#tab-chat){background:var(--card);border-radius:20px;padding:16px;box-shadow:0 4px 20px #3a1d8014}
-#tab-chat.active{display:flex;flex-direction:column;overflow:hidden}
+.tab.panel{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 4px 20px #3a1d8014}
+#tab-tutor.active{display:flex;flex-direction:column;overflow:hidden}
 
 #nav{
  flex:0 0 auto;display:flex;background:#fff;border-top:1px solid var(--line);
@@ -86,22 +87,108 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
 #nav button.on{color:var(--p)}
 #nav button.on .ic{transform:scale(1.18)}
 
-/* ---------- tutor avatar (no eyes) ---------- */
-.tutor{
- width:44px;height:44px;flex:0 0 44px;border-radius:50%;
- background:linear-gradient(145deg,#8b5cf6,#5026b8);color:#fff;
- display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;
- transition:transform .2s;animation:bob 3.4s ease-in-out infinite;
-}
-.tutor.big2{width:68px;height:68px;flex-basis:68px;font-size:32px;margin:0 auto 10px}
-.tutor.listening{animation:ring 1.2s infinite}
-.tutor.thinking{animation:think 1s infinite}
-.tutor.speaking{animation:talkPulse .5s infinite alternate}
+/* ---------- mascot ---------- */
+.mw{width:48px;height:48px;flex:0 0 48px}
+.mw.s{width:56px;height:56px;flex-basis:56px}
+.mw.l{width:130px;height:130px;flex-basis:130px;margin:0 auto}
+.mascot{width:100%;height:100%;display:block;overflow:visible;animation:bob 3.4s ease-in-out infinite}
+.m-eyes{transform-box:fill-box;transform-origin:center;animation:blinkE 4.5s infinite}
+.mascot .talk{transform-box:fill-box;transform-origin:center;animation:mouth .25s infinite alternate}
+.mascot.mood-cheer{animation:hop .7s ease 2}
+.mascot.mood-angry{animation:shake .45s ease 2}
+.mascot.mood-sad{animation:sadsway 2.4s ease-in-out infinite}
+.mascot.mood-listen{animation:ring 1.2s infinite;border-radius:50%}
+.mascot.mood-think{animation:think 1s infinite}
 
-/* ---------- chat ---------- */
-.chathead{
- flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:2px 2px 10px;
+/* ---------- learn (home) ---------- */
+#tab-learn{padding:0}
+#tab-learn>*{max-width:680px;margin-left:auto;margin-right:auto}
+.hero{
+ display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#7c4ff0,#5026b8);
+ color:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 #3f1e94;
 }
+.hero .bubble{flex:1;min-width:0}
+.hero b{display:block;font-size:17px;line-height:1.4}
+.hero .goal{margin-top:8px;background:#ffffff33;border-radius:999px;height:12px;overflow:hidden}
+.hero .goal i{display:block;height:100%;width:0;background:#ffd166;border-radius:999px;transition:width .6s}
+.hero small{display:block;margin-top:5px;opacity:.9}
+.units{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-bottom:12px}
+.unit{
+ display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+ background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);
+ padding:12px 14px;border-radius:18px;position:relative;
+}
+.unit:active{box-shadow:0 0 0 var(--line)}
+.unit .ui{
+ width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:var(--pl);
+ display:flex;align-items:center;justify-content:center;font-size:28px;
+}
+.unit .ut{flex:1;min-width:0}
+.unit .ut b{display:block;font-size:16px}
+.unit .ut span{font-size:13px;color:var(--sub)}
+.unit .st{font-size:15px;color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.unit.done .ui{background:#fff3d6}
+.unit.rec{border-color:var(--p);box-shadow:0 4px 0 var(--pd);animation:glowB 2s infinite}
+.unit.rec::after{
+ content:"শুরু করো";position:absolute;top:-10px;right:14px;background:var(--p);color:#fff;
+ font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
+}
+.aicard{margin-top:6px;background:#fff;border:2px dashed var(--line);border-radius:18px;padding:14px}
+.aicard b{font-size:16px}
+
+/* ---------- lesson overlay ---------- */
+#lesson{position:fixed;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column}
+.lhead{
+ flex:0 0 auto;display:flex;align-items:center;gap:12px;
+ padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));
+ width:100%;max-width:680px;margin:0 auto;
+}
+.lclose{width:40px;height:40px;flex:0 0 40px;padding:0;background:#fff;color:var(--sub);box-shadow:none;font-size:22px;border-radius:50%}
+.pbar{flex:1;height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--p);border-radius:999px;transition:width .4s}
+.lxp{font-weight:800;color:var(--gold);white-space:nowrap}
+#lBody{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:680px;margin:0 auto;padding:6px 18px 18px;-webkit-overflow-scrolling:touch}
+#lFoot{flex:0 0 auto;width:100%;border-top:1px solid var(--line);padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#lFoot .inner{max-width:680px;margin:0 auto}
+#lFoot.ok{background:var(--okbg);border-color:#b8e6ca}
+#lFoot.bad{background:var(--badbg);border-color:#ffc9cd}
+.fb{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fb b{display:block;font-size:18px}
+.fb .t{flex:1;min-width:0;line-height:1.5}
+#lFoot.ok .fb b{color:var(--ok)}
+#lFoot.bad .fb b{color:var(--bad)}
+#lFoot.ok button.cont{background:var(--ok);box-shadow:0 4px 0 #1f7a47}
+#lFoot.bad button.cont{background:var(--bad);box-shadow:0 4px 0 #b3282d}
+.qt{font-size:20px;font-weight:800;margin:10px 0 14px}
+.qbig{font-size:30px;font-weight:800;margin:6px 0;color:var(--pd);line-height:1.3;word-break:break-word}
+.qbn{font-size:22px;font-weight:700;margin:6px 0}
+.audio{display:flex;gap:8px;margin:8px 0 14px}
+.aud{width:50px;height:50px;padding:0;border-radius:50%;font-size:22px;background:var(--pl);color:var(--pd);box-shadow:0 3px 0 #cfc0f5;display:flex;align-items:center;justify-content:center}
+.aud.bigbtn{width:96px;height:96px;font-size:40px;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);margin:10px 0;font-weight:600;font-size:17px;padding:14px 16px}
+.opt:active{box-shadow:0 0 0 var(--line)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);box-shadow:0 3px 0 var(--ok);animation:pop .3s}
+.opt.bad{background:var(--badbg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad);animation:shake .35s}
+.aline{min-height:62px;border-bottom:2px solid var(--line);border-top:2px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
+.abank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:10px 14px;font-size:17px;font-weight:700;border-radius:12px}
+.tile.used{visibility:hidden}
+.mic-big{width:96px;height:96px;font-size:38px;border-radius:50%;padding:0;margin:8px auto;display:flex;align-items:center;justify-content:center}
+.mic-big.rec{background:#f59e0b;box-shadow:0 4px 0 #b97708;animation:pulseRec 1s infinite}
+.center{text-align:center}
+.wlist .wr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wlist .wr .wt{flex:1;min-width:0}
+.wlist .wr b{font-size:17px}
+.wlist .wr .aud{width:40px;height:40px;font-size:17px;flex:0 0 40px}
+.resbox{text-align:center;padding-top:10px}
+.resbox h2{margin:10px 0 4px;font-size:26px}
+.rstats{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.rs{flex:1;max-width:120px;border:2px solid var(--line);border-radius:16px;padding:10px 6px}
+.rs b{display:block;font-size:22px;color:var(--pd)}
+.rs span{font-size:12px;color:var(--sub)}
+
+/* ---------- tutor chat ---------- */
+.chathead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:2px 2px 8px}
 .chathead .t{flex:1;min-width:0}
 .chathead b{display:block}
 #botState{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -109,19 +196,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
 .msg{padding:12px 14px;border-radius:18px;margin:8px 0;line-height:1.65;white-space:pre-wrap;max-width:90%;word-wrap:break-word;animation:pop .28s ease}
 .user{background:var(--p);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
 .ai{background:#fff;border:1px solid var(--line);margin-right:auto;border-bottom-left-radius:5px;box-shadow:0 2px 8px #3a1d800d}
-.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding-top:8px}
-.hint{flex:0 0 auto;text-align:center;font-size:12px;color:var(--sub);padding-top:8px;min-height:24px}
+.quick{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto;background:#fff;color:var(--pd);border:2px solid var(--line);box-shadow:none;padding:8px 14px;font-size:14px;border-radius:999px;white-space:nowrap}
+.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding-top:6px}
+.hint{flex:0 0 auto;text-align:center;font-size:12px;color:var(--sub);padding-top:4px;min-height:22px}
 
-/* ---------- boxes / lesson / quiz ---------- */
+/* ---------- boxes / listen ---------- */
 .box{background:#faf8ff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.65;animation:fadeUp .3s}
-.word{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);animation:fadeUp .35s both}
-.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);margin:10px 0;font-weight:600}
-.opt:active{box-shadow:0 0 0 var(--line)}
-.opt.ok{background:#e3f6ea;border-color:#58b97c;box-shadow:0 3px 0 #58b97c;animation:pop .3s}
-.opt.bad{background:#ffe3e3;border-color:#e57373;box-shadow:0 3px 0 #e57373;animation:shake .35s}
+.big{font-size:26px;line-height:1.5;margin:6px 0;font-weight:700}
 .w-ok{color:#1b8a4c;font-weight:800}
 .w-bad{color:#d33;font-weight:800;text-decoration:underline}
-.big{font-size:24px;line-height:1.5;margin:6px 0}
 
 /* ---------- profile ---------- */
 .pcard{display:flex;align-items:center;gap:14px}
@@ -134,55 +219,61 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
 .pcard .who{flex:1;min-width:0}
 .pcard h3{margin:0;font-size:22px;word-break:break-word}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tile{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
-.tile .i{font-size:22px}
-.tile b{display:block;font-size:24px;color:var(--pd);margin:2px 0}
-.tile span{font-size:13px;color:var(--sub)}
+.ptile{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.ptile .i{font-size:22px}
+.ptile b{display:block;font-size:24px;color:var(--pd);margin:2px 0}
+.ptile span{font-size:13px;color:var(--sub)}
+.week{display:flex;align-items:flex-end;gap:8px;height:90px;padding:6px 4px 0}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--sub)}
+.week .d i{display:block;width:100%;max-width:30px;background:var(--p);border-radius:8px 8px 4px 4px;min-height:4px;opacity:.9}
+.week .d i.zero{background:var(--line)}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0}
 .chk input{margin-top:4px;width:20px;height:20px;accent-color:var(--p)}
+.field{margin:12px 0}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+details.more{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;color:var(--sub);font-size:14px;font-weight:700}
+.danger{color:var(--bad)!important;border-color:#f6c3c5!important}
 
 /* ---------- welcome ---------- */
 #welcome{
- display:none;position:fixed;inset:0;z-index:50;overflow-y:auto;
+ display:none;position:fixed;inset:0;z-index:60;overflow-y:auto;
  background:linear-gradient(160deg,#5026b8,#8b5cf6);
  align-items:center;justify-content:center;padding:20px;
 }
 .welbox{
- background:#fff;border-radius:24px;padding:28px 22px;width:100%;max-width:420px;
+ background:#fff;border-radius:24px;padding:24px 22px;width:100%;max-width:420px;
  text-align:center;box-shadow:0 20px 60px #0005;
 }
 .welbox h2{margin:4px 0 8px;color:var(--p)}
 .welbox p{color:var(--sub);margin:0 0 16px}
 .welbox button{width:100%;margin-top:14px;padding:15px;font-size:16px}
-.salam{font-size:26px;font-weight:800;color:var(--tx);margin:4px 0;animation:fadeUp .6s both,glow 3s 1s infinite}
+.salam{font-size:26px;font-weight:800;color:var(--tx);margin:8px 0 4px;animation:fadeUp .6s both}
 
 /* ---------- animations ---------- */
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes bob{50%{transform:translateY(-3px)}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) scale(1.06)}}
+@keyframes sadsway{50%{transform:translateY(2px) rotate(-3deg)}}
+@keyframes blinkE{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes mouth{to{transform:scaleY(.35)}}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-@keyframes glow{50%{text-shadow:0 0 14px #f5c84288}}
-@keyframes ring{0%{box-shadow:0 0 0 0 #8b5cf699}100%{box-shadow:0 0 0 16px #8b5cf600}}
-@keyframes think{50%{opacity:.55;transform:scale(.94)}}
-@keyframes talkPulse{to{transform:scale(1.1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 #8b5cf699}100%{box-shadow:0 0 0 14px #8b5cf600}}
+@keyframes think{50%{opacity:.6;transform:scale(.95)}}
 @keyframes pulseRec{50%{box-shadow:0 0 0 8px #f59e0b33}}
-.cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:60;animation:fly 1.1s ease-out forwards}
+@keyframes glowB{50%{box-shadow:0 4px 0 var(--pd),0 0 0 6px #6d3fdc22}}
+.cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:90;animation:fly 1.1s ease-out forwards}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- desktop ---------- */
 @media (min-width:821px){
  .app{flex-direction:row}
  .mainwrap{order:2}
- #nav{
-  order:1;flex-direction:column;width:230px;border-top:0;border-right:1px solid var(--line);
-  padding:18px 12px;gap:6px;
- }
- #nav button{
-  flex:0 0 auto;flex-direction:row;font-size:16px;gap:12px;padding:13px 14px;
-  border-radius:14px;justify-content:flex-start;
- }
+ #nav{order:1;flex-direction:column;width:230px;border-top:0;border-right:1px solid var(--line);padding:18px 12px;gap:6px}
+ #nav button{flex:0 0 auto;flex-direction:row;font-size:16px;gap:12px;padding:13px 14px;border-radius:14px;justify-content:flex-start}
  #nav button:hover{background:var(--pl);filter:none}
  #nav button.on{background:var(--pl)}
  main{padding:20px}
@@ -194,7 +285,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
 
 <div id="welcome">
  <div class="welbox">
-  <div class="tutor big2">Y</div>
+  <div class="mw l" data-mascot="cheer"></div>
   <div class="salam">আসসালামু আলাইকুম 🌙</div>
   <h2>Yumnela English Tutor</h2>
   <p>আমি তোমার নিজের ইংলিশ শিক্ষক। শুরু করার আগে তোমার নামটা বলো, আমি নাম ধরেই তোমাকে শেখাব, ইনশাআল্লাহ।</p>
@@ -203,79 +294,84 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
  </div>
 </div>
 
+<!-- ============ LESSON OVERLAY ============ -->
+<div id="lesson" class="hidden">
+ <div class="lhead">
+  <button class="lclose" id="lClose" aria-label="বন্ধ করো">✕</button>
+  <div class="pbar"><i id="pfill"></i></div>
+  <div class="lxp" id="lXp">⭐ ০</div>
+ </div>
+ <div id="lBody"></div>
+ <div id="lFoot"><div class="inner" id="lFootIn"></div></div>
+</div>
+
 <div class="app">
  <div class="mainwrap">
   <header class="top">
    <div class="wordmark">Yumnela<small>ENGLISH TUTOR</small></div>
    <div class="chips">
-    <span class="chip" title="টানা কত দিন শিখছি">🔥 <b id="chipStreak">0</b></span>
-    <span class="chip" title="শেখা শব্দ">📚 <b id="chipWords">0</b></span>
+    <span class="chip" title="টানা কত দিন">🔥 <span id="chipStreak">০</span></span>
+    <span class="chip" title="মোট XP">⭐ <span id="chipXp">০</span></span>
    </div>
   </header>
 
   <main>
-   <!-- ============ CHAT ============ -->
-   <section class="tab active" id="tab-chat">
+   <!-- ============ LEARN ============ -->
+   <section class="tab active" id="tab-learn"></section>
+
+   <!-- ============ TUTOR CHAT ============ -->
+   <section class="tab panel" id="tab-tutor">
     <div class="chathead">
-     <div id="tutor" class="tutor">Y</div>
+     <div class="mw" id="tutor" data-mascot="idle"></div>
      <div class="t"><b>তোমার ইংলিশ টিউটর</b><span id="botState">অনলাইন</span></div>
-     <button id="stop" class="icon" style="display:none" aria-label="থামাও" title="থামাও">⏹</button>
-     <button id="clear" class="icon" aria-label="নতুন চ্যাট" title="নতুন চ্যাট">🧹</button>
+     <button id="slowBtn" class="icon" aria-label="ধীরে বলো" title="ধীরে বলার মোড">🐢</button>
+     <button id="stop" class="icon hidden" aria-label="থামাও" title="থামাও">⏹</button>
+     <button id="clear" class="icon" aria-label="নতুন কথা" title="নতুন করে শুরু">🧹</button>
     </div>
     <div id="chat"></div>
-    <div class="hint" id="status">🎙 একবার বলো &nbsp;•&nbsp; 🗣 হাত না লাগিয়ে কথোপকথন</div>
+    <div class="quick" id="quick"></div>
+    <div class="hint" id="status"></div>
     <div class="composer">
      <button id="convo" class="icon" aria-label="কথোপকথন" title="হাত না লাগিয়ে কথোপকথন">🗣</button>
      <input type="text" id="message" placeholder="ইংলিশে লেখো..." autocomplete="off">
-     <button id="mic" class="icon" aria-label="বলো" title="একবার বলো">🎙</button>
+     <button id="mic" class="icon" aria-label="বলো" title="চেপে ধরে বলো">🎙</button>
      <button id="send" class="icon primary" aria-label="পাঠাও">➤</button>
     </div>
    </section>
 
-   <!-- ============ LESSON ============ -->
-   <section class="tab" id="tab-lesson">
-    <h3>📘 আজকের পাঠ</h3>
-    <div class="row"><button id="newLesson">নতুন পাঠ তৈরি করো</button></div>
-    <div id="lessonBody" class="box">এখনও কোনো পাঠ নেই। উপরের বোতাম চাপো।</div>
-   </section>
-
-   <!-- ============ LISTEN / SPEAK PRACTICE ============ -->
-   <section class="tab" id="tab-speak">
-    <h3>🎧 লিসন ও বলো</h3>
-    <p class="sub">বাক্যটি শোনো, তারপর নিজে বলো। ব্রাউজার তোমার কথা লিখে নেবে, আর আমরা সেটা মূল বাক্যের সঙ্গে মেলাব।</p>
+   <!-- ============ LISTEN & SPEAK ============ -->
+   <section class="tab panel" id="tab-speak">
+    <h3>🎧 শোনো ও বলো</h3>
+    <p class="sub">বাক্যটি শোনো, তারপর 🎙 চেপে নিজে বলো। কথা শেষ করে একটু থামলেই যাচাই হবে।</p>
     <div class="box">
      <div class="big" id="spTarget"></div>
      <div class="sub" id="spBn"></div>
     </div>
     <div class="row">
      <button id="spListen" class="small">🔊 শোনো</button>
+     <button id="spSlow" class="small">🐢 ধীরে</button>
      <button id="spSpeak">🎙 বলো</button>
-     <button id="spNext" class="small">⏭ পরের বাক্য</button>
+     <button id="spNext" class="small">⏭ পরের</button>
     </div>
     <div class="box hidden" id="spResult"></div>
-    <p class="sub">⚠ এটা শুধু "ব্রাউজার যা শুনেছে" তার সঙ্গে মিলানো। এটা আসল উচ্চারণ-মূল্যায়ন নয়। উচ্চারণ কেমন হলো নিশ্চিত হতে একজন মানুষ শিক্ষকের সঙ্গে যাচাই করা ভালো।</p>
+    <p class="sub">⚠ এটা শুধু "ব্রাউজার যা শুনেছে" তার সঙ্গে মিলানো, আসল উচ্চারণ-মূল্যায়ন নয়। নিশ্চিত হতে মানুষ শিক্ষকের সঙ্গে যাচাই করো।</p>
    </section>
 
    <!-- ============ QUIZ ============ -->
-   <section class="tab" id="tab-quiz">
-    <h3>📝 কুইজ</h3>
-    <div class="row"><button id="newQuiz">নতুন কুইজ (৫টি প্রশ্ন)</button></div>
-    <div id="quizBody" class="box">বোতাম চাপলে আমার শেখা শব্দ ও ভুলের ওপর ভিত্তি করে প্রশ্ন আসবে।</div>
-    <p class="sub">প্রশ্ন AI তৈরি করে। কোনো উত্তর ভুল মনে হলে চ্যাটে জিজ্ঞেস করো।</p>
-   </section>
+   <section class="tab panel" id="tab-quiz"></section>
 
    <!-- ============ PROFILE ============ -->
-   <section class="tab" id="tab-profile">
+   <section class="tab panel" id="tab-profile">
     <div class="pcard">
      <div class="avatar" id="pAvatar">M</div>
      <div class="who">
       <h3 id="pName">Mumin</h3>
-      <div class="sub">ইংলিশ শিক্ষার্থী</div>
+      <div class="sub" id="pLevel">লেভেল ১</div>
      </div>
      <button id="editName" class="icon" aria-label="নাম বদলাও" title="নাম বদলাও">✏️</button>
     </div>
     <div id="nameEdit" class="row hidden">
-     <input type="text" id="setName" placeholder="তোমার নাম" maxlength="30" autocomplete="off">
+     <input type="text" id="setName" placeholder="তোমার নাম" maxlength="30" autocomplete="off" style="flex:1">
      <button id="saveName">Save</button>
     </div>
 
@@ -283,29 +379,47 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
     <div id="progressBody"></div>
 
     <h4>পছন্দ</h4>
-    <label class="chk"><input type="checkbox" id="setAuto"><span>সব উত্তর নিজে থেকে পড়ে শোনাও</span></label>
+    <div class="field">
+     <label for="setGoal">প্রতিদিনের লক্ষ্য</label>
+     <select id="setGoal">
+      <option value="10">১০ XP (হালকা)</option>
+      <option value="20">২০ XP (সাধারণ)</option>
+      <option value="30">৩০ XP (ভালো)</option>
+      <option value="50">৫০ XP (কঠিন)</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="setVoice">টিউটরের কণ্ঠ</label>
+     <select id="setVoice"></select>
+     <div class="row"><button id="voiceTest" class="small">▶ শুনে দেখো</button></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="setSlow"><span>সবসময় ধীরে বলো 🐢</span></label>
+    <label class="chk"><input type="checkbox" id="setAuto"><span>টিউটরের সব উত্তর নিজে থেকে পড়ে শোনাও</span></label>
+    <label class="chk"><input type="checkbox" id="setSfx"><span>শব্দ প্রভাব (ঠিক/ভুল)</span></label>
 
-    <h4>ডেটা</h4>
-    <div class="row">
-     <button id="exportBtn" class="small">⬇ Backup নাও</button>
-     <button id="importBtn" class="small">⬆ Backup ফেরত আনো</button>
-    </div>
-    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-    <p class="sub">তোমার অগ্রগতি শুধু এই ডিভাইসের ব্রাউজারে জমা থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে, তাই মাঝে মাঝে Backup নাও।</p>
-    <div class="row">
-     <button id="testConn" class="small">🔌 সংযোগ পরীক্ষা</button>
-     <button id="resetBtn" class="small">🗑 সব মুছো</button>
-    </div>
-    <div class="box" id="testResult" style="display:none"></div>
+    <details class="more">
+     <summary>⚙ আরও</summary>
+     <div class="row">
+      <button id="exportBtn" class="small">⬇ Backup নাও</button>
+      <button id="importBtn" class="small">⬆ Backup ফেরত আনো</button>
+     </div>
+     <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+     <p class="sub">তোমার অগ্রগতি শুধু এই ডিভাইসের ব্রাউজারে জমা থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে, তাই মাঝে মাঝে Backup নাও।</p>
+     <div class="row">
+      <button id="testConn" class="small">🔌 সংযোগ পরীক্ষা</button>
+      <button id="resetBtn" class="small danger">🗑 সব অগ্রগতি মুছো</button>
+     </div>
+     <div class="box hidden" id="testResult"></div>
+    </details>
    </section>
   </main>
  </div>
 
  <nav id="nav">
-  <button data-tab="chat" class="on"><span class="ic">💬</span>চ্যাট</button>
-  <button data-tab="lesson"><span class="ic">📘</span>পাঠ</button>
-  <button data-tab="speak"><span class="ic">🎧</span>লিসন</button>
-  <button data-tab="quiz"><span class="ic">📝</span>কুইজ</button>
+  <button data-tab="learn" class="on"><span class="ic">🏠</span>শিখো</button>
+  <button data-tab="tutor"><span class="ic">💬</span>টিউটর</button>
+  <button data-tab="speak"><span class="ic">🎧</span>শোনো</button>
+  <button data-tab="quiz"><span class="ic">🎯</span>কুইজ</button>
   <button data-tab="profile"><span class="ic">👤</span>প্রোফাইল</button>
  </nav>
 </div>
@@ -319,14 +433,15 @@ const WORKER_URL = "https://yumnela-english-tutor.muminalmujaahid.workers.dev/";
 
 const $ = id => document.getElementById(id);
 const STORE_KEY = "yumnela_tutor_v1";
-const HINT = "🎙 একবার বলো  •  🗣 হাত না লাগিয়ে কথোপকথন";
+const HINT = "🎙 চেপে ধরে বলো, ছাড়লে পাঠাবে  •  অথবা একবার চেপে বলো, থামলে পাঠাবে";
 
-/* ---------------- state / storage ---------------- */
+/* ================= state / storage ================= */
 function defaults(){
  return {
-  name:"", onboarded:false, autoSpeak:false, msgs:0,
-  days:{}, words:{}, mistakes:[], lessons:[], lastLesson:null,
-  quiz:{total:0,correct:0,history:[],missed:[]},
+  name:"", onboarded:false, autoSpeak:false, slow:false, sfx:true, voice:"", goal:20,
+  xp:0, msgs:0, units:{},
+  days:{}, words:{}, mistakes:[], lessons:[],
+  quiz:{total:0,correct:0,history:[]},
   practice:{tries:0,good:0,weak:{}}
  };
 }
@@ -336,10 +451,11 @@ function normalize(o){
  const out = Object.assign(d, o);
  out.quiz = Object.assign(defaults().quiz, o.quiz || {});
  out.practice = Object.assign(defaults().practice, o.practice || {});
- if(!out.days || typeof out.days !== "object") out.days = {};
- if(!out.words || typeof out.words !== "object") out.words = {};
- if(!Array.isArray(out.mistakes)) out.mistakes = [];
- if(!Array.isArray(out.lessons)) out.lessons = [];
+ ["days","words","units"].forEach(k => { if(!out[k] || typeof out[k] !== "object" || Array.isArray(out[k])) out[k] = {}; });
+ ["mistakes","lessons"].forEach(k => { if(!Array.isArray(out[k])) out[k] = []; });
+ if(!out.practice.weak || typeof out.practice.weak !== "object") out.practice.weak = {};
+ out.xp = Number(out.xp) || 0;
+ out.goal = Number(out.goal) || 20;
  return out;
 }
 let S;
@@ -350,19 +466,20 @@ function save(){
  updateChips();
 }
 function today(){ return new Date().toLocaleDateString("en-CA"); }
-function bump(field){
- const t = today();
- if(!S.days[t]) S.days[t] = {msgs:0,lessons:0,quizzes:0,practice:0};
- S.days[t][field] = (S.days[t][field] || 0) + 1;
+function dayRec(t){
+ if(!S.days[t]) S.days[t] = {msgs:0,lessons:0,quizzes:0,practice:0,xp:0};
+ return S.days[t];
 }
+function bump(field, n){ const r = dayRec(today()); r[field] = (r[field] || 0) + (n == null ? 1 : n); }
+function todayXp(){ const r = S.days[today()]; return r ? (r.xp || 0) : 0; }
 function addWord(en, bn){
  if(typeof en !== "string") return;
  const key = en.trim().toLowerCase();
- if(!key || key.length > 40) return;
+ if(!key || key.length > 60) return;
  const prev = S.words[key];
- S.words[key] = {en:en.trim(), bn:String(bn||"").slice(0,80), n:(prev?prev.n:0)+1, added:prev?prev.added:today()};
+ S.words[key] = {en:en.trim(), bn:String(bn||"").slice(0,100), n:(prev?prev.n:0)+1, added:prev?prev.added:today()};
  const keys = Object.keys(S.words);
- if(keys.length > 500) delete S.words[keys[0]];
+ if(keys.length > 600) delete S.words[keys[0]];
 }
 function addMistake(wrong, right, note){
  if(typeof wrong !== "string" || typeof right !== "string") return;
@@ -372,16 +489,16 @@ function addMistake(wrong, right, note){
  S.mistakes.push({wrong, right, note:String(note||"").slice(0,200), date:today()});
  if(S.mistakes.length > 60) S.mistakes.shift();
 }
+function level(){ return Math.floor(S.xp / 100) + 1; }
 
-/* ---------------- small helpers ---------------- */
+/* ================= helpers ================= */
+const bnNum = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 function el(tag, cls, text){
  const e = document.createElement(tag);
  if(cls) e.className = cls;
  if(text != null && text !== "") e.textContent = text;
  return e;
 }
-const statusEl = $("status");
-function setStatus(t){ statusEl.textContent = t; }
 function shuffle(a){
  a = a.slice();
  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
@@ -394,22 +511,45 @@ function extractJSON(t){
  if(a < 0 || b <= a) return null;
  try { return JSON.parse(s.slice(a, b+1)); } catch(e){ return null; }
 }
+const statusEl = $("status");
+function setStatus(t){ statusEl.textContent = t; }
 function confetti(){
  try{ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
  const cols = ["#6d3fdc","#8b5cf6","#f5a623","#e5484d","#ffd166"];
- for(let i=0;i<28;i++){
+ for(let i=0;i<30;i++){
   const p = document.createElement("div");
   p.className = "cf";
   p.style.left = (45 + Math.random()*10) + "vw";
   p.style.top = "55vh";
   p.style.background = cols[i % cols.length];
-  p.style.setProperty("--dx", (Math.random()*420-210) + "px");
-  p.style.setProperty("--dy", (Math.random()*420-300) + "px");
+  p.style.setProperty("--dx", (Math.random()*440-220) + "px");
+  p.style.setProperty("--dy", (Math.random()*440-320) + "px");
   p.style.setProperty("--r", (Math.random()*720-360) + "deg");
   document.body.appendChild(p);
   setTimeout(() => p.remove(), 1200);
  }
 }
+let actx = null;
+function tone(freqs, dur){
+ if(!S.sfx) return;
+ try{
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const t = actx.currentTime;
+  freqs.forEach((f, i) => {
+   const o = actx.createOscillator(), g = actx.createGain();
+   o.type = "sine"; o.frequency.value = f;
+   g.gain.setValueAtTime(0.0001, t + i*dur);
+   g.gain.exponentialRampToValueAtTime(0.14, t + i*dur + 0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001, t + (i+1)*dur);
+   o.connect(g); g.connect(actx.destination);
+   o.start(t + i*dur); o.stop(t + (i+1)*dur + 0.03);
+  });
+ }catch(e){}
+}
+const sfxOk = () => tone([660, 880], 0.11);
+const sfxBad = () => { tone([240, 190], 0.15); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} };
+const sfxWin = () => tone([523, 659, 784, 1046], 0.13);
+
 function streak(){
  const d = new Date();
  if(!S.days[d.toLocaleDateString("en-CA")]) d.setDate(d.getDate()-1);
@@ -419,53 +559,106 @@ function streak(){
 }
 function updateChips(){
  try{
-  $("chipStreak").textContent = String(streak());
-  $("chipWords").textContent = String(Object.keys(S.words).length);
+  $("chipStreak").textContent = bnNum(streak());
+  $("chipXp").textContent = bnNum(S.xp);
  }catch(e){}
 }
 
-/* ---------------- Worker address ---------------- */
-function endpoint(){
- if(WORKER_URL) return WORKER_URL;
- if(/\.workers\.dev$/i.test(location.hostname)) return "/";
- return "";
+/* ================= mascot ================= */
+function mascotSVG(){
+ return '<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">'
+ + '<g><line x1="60" y1="22" x2="60" y2="11" stroke="#5026b8" stroke-width="3" stroke-linecap="round"/>'
+ + '<path d="M60 2a7 7 0 1 0 6 10.5A5.6 5.6 0 1 1 60 2z" fill="#ffd166"/></g>'
+ + '<circle cx="15" cy="72" r="8" fill="#6d3fdc"/><circle cx="105" cy="72" r="8" fill="#6d3fdc"/>'
+ + '<ellipse cx="60" cy="72" rx="44" ry="41" fill="#8b5cf6"/>'
+ + '<ellipse cx="60" cy="71" rx="35" ry="30" fill="#f4efff"/>'
+ + '<ellipse cx="37" cy="79" rx="6.5" ry="4.2" fill="#ffadc4" opacity=".85"/>'
+ + '<ellipse cx="83" cy="79" rx="6.5" ry="4.2" fill="#ffadc4" opacity=".85"/>'
+ // eyes
+ + '<g class="m-eyes" data-m="idle talk listen think angry sad">'
+ + '<ellipse cx="46" cy="66" rx="5.5" ry="7" fill="#2a1b5e"/><circle cx="48" cy="63.5" r="2" fill="#fff"/>'
+ + '<ellipse cx="74" cy="66" rx="5.5" ry="7" fill="#2a1b5e"/><circle cx="76" cy="63.5" r="2" fill="#fff"/></g>'
+ + '<g data-m="cheer"><path d="M40 68q6-10 12 0M68 68q6-10 12 0" stroke="#2a1b5e" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>'
+ // brows
+ + '<g data-m="sad"><path d="M38 56L52 51M82 56L68 51" stroke="#2a1b5e" stroke-width="3" stroke-linecap="round"/>'
+ + '<path d="M40 76q-3.5 6 0 9 3.5-2 0-9z" fill="#7cc4ff"/></g>'
+ + '<g data-m="angry"><path d="M38 52L52 57M82 52L68 57" stroke="#2a1b5e" stroke-width="3.4" stroke-linecap="round"/></g>'
+ // mouths
+ + '<path data-m="idle listen" d="M50 80q10 10 20 0" stroke="#2a1b5e" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+ + '<g data-m="cheer"><path d="M47 77q13 24 26 0z" fill="#2a1b5e"/><path d="M54 88q6-5 12 0q-6 4-12 0z" fill="#ff8aa8"/></g>'
+ + '<ellipse class="talk" data-m="talk" cx="60" cy="84" rx="7.5" ry="6" fill="#2a1b5e"/>'
+ + '<path data-m="sad" d="M50 88q10-10 20 0" stroke="#2a1b5e" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+ + '<path data-m="angry" d="M52 86q8-6 16 0" stroke="#2a1b5e" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+ + '<ellipse data-m="think" cx="60" cy="84" rx="4" ry="3.2" fill="#2a1b5e"/>'
+ + '</svg>';
+}
+function setMood(node, mood){
+ if(!node) return;
+ const svg = node.querySelector ? node.querySelector("svg") : null;
+ if(!svg) return;
+ svg.setAttribute("class", "mascot mood-" + mood);
+ svg.querySelectorAll("[data-m]").forEach(n => {
+  n.style.display = n.getAttribute("data-m").split(" ").includes(mood) ? "" : "none";
+ });
+}
+function mountMascots(){
+ document.querySelectorAll("[data-mascot]").forEach(n => {
+  if(!n.querySelector("svg")) n.innerHTML = mascotSVG();
+  setMood(n, n.getAttribute("data-mascot") || "idle");
+ });
+}
+function mascotNode(cls, mood){
+ const d = el("div", "mw " + (cls || ""));
+ d.innerHTML = mascotSVG();
+ setMood(d, mood || "idle");
+ return d;
 }
 
-/* ---------------- tabs ---------------- */
+/* ================= tabs ================= */
 const chat = $("chat");
 const input = $("message");
 function showTab(name){
  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("active", s.id === "tab-"+name));
  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
- if(name === "profile"){ renderProfile(); }
+ if(name === "learn") renderHome();
+ if(name === "profile") renderProfile();
  if(name === "speak") renderSpeak();
- if(name === "lesson" && S.lastLesson && !lessonShown) { renderLesson(S.lastLesson); }
- if(name === "chat") chat.scrollTop = chat.scrollHeight;
+ if(name === "quiz") renderQuizTab();
+ if(name === "tutor") chat.scrollTop = chat.scrollHeight;
 }
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-/* ---------------- speech output (TTS) ---------------- */
-function pickVoice(){
- try{
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
- }catch(e){ return null; }
+/* ================= voice OUT (TTS) ================= */
+let voices = [];
+function loadVoices(){
+ try{ voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); }catch(e){ voices = []; }
 }
-const BOT_TEXT = {idle:"অনলাইন", listening:"আমি শুনছি… বলো", thinking:"ভাবছি…", speaking:"আমি বলছি…"};
-function avatar(state){
- $("tutor").className = "tutor " + (state === "idle" ? "" : state);
- $("botState").textContent = BOT_TEXT[state] || BOT_TEXT.idle;
- $("stop").style.display = (state === "idle" && !convo) ? "none" : "flex";
+loadVoices();
+try{ speechSynthesis.addEventListener("voiceschanged", () => { loadVoices(); fillVoiceSelect(); }); }catch(e){}
+function scoreVoice(v){
+ let s = 0; const n = v.name || "";
+ if(/en[-_]US/i.test(v.lang)) s += 6; else if(/en[-_]GB/i.test(v.lang)) s += 4; else if(/en[-_](AU|IN|CA)/i.test(v.lang)) s += 2;
+ if(/natural|neural|online|enhanced|premium/i.test(n)) s += 30;
+ if(/google/i.test(n)) s += 16;
+ if(/samantha|aria|jenny|ava\b|allison|karen|zira|susan|serena|moira|female|siri/i.test(n)) s += 8;
+ if(/espeak|compact|robot/i.test(n)) s -= 25;
+ if(v.localService === false) s += 2;
+ return s;
+}
+function pickVoice(){
+ if(S.voice){ const f = voices.find(v => v.name === S.voice); if(f) return f; }
+ return voices.slice().sort((a,b) => scoreVoice(b) - scoreVoice(a))[0] || null;
 }
 let ttsActive = false, ttsToken = 0;
 function stopSpeaking(){
  ttsToken++; ttsActive = false;
  try{ speechSynthesis.cancel(); }catch(e){}
 }
-function speakEnglish(text, done){
- const finishNow = () => { if(done) done(); };
+function speak(text, opt){
+ opt = opt || {};
+ const finishNow = () => { if(opt.done) opt.done(); };
  if(!("speechSynthesis" in window)){ finishNow(); return; }
- let clean = String(text||"")
+ const clean = String(text||"")
   .replace(/#LOG[\s\S]*$/, " ")
   .replace(/[ঀ-৿]+/g, " ")
   .replace(/[*#`_~>|]/g, " ")
@@ -479,61 +672,127 @@ function speakEnglish(text, done){
  const end = () => {
   if(ended || token !== ttsToken) return;
   ended = true; ttsActive = false;
-  if(!busy) avatar("idle");
+  if(!busy && !dict) avatar("idle");
   finishNow();
  };
+ const slow = opt.slow || S.slow;
  const parts = (clean.match(/[^.!?]+[.!?]*/g) || [clean]).map(p => p.trim()).filter(Boolean);
  const voice = pickVoice();
  parts.forEach((p, i) => {
   const u = new SpeechSynthesisUtterance(p);
-  u.lang = "en-US"; u.rate = 0.85;
+  u.lang = voice ? voice.lang : "en-US";
+  u.rate = slow ? 0.62 : 0.92;
+  u.pitch = 1.08;
   if(voice) u.voice = voice;
   u.onstart = () => { if(token === ttsToken) avatar("speaking"); };
   if(i === parts.length - 1){ u.onend = end; u.onerror = end; }
-  speechSynthesis.speak(u);
+  try{ speechSynthesis.speak(u); }catch(e){}
  });
- // safety net: some phones never fire onend
- setTimeout(end, Math.min(60000, clean.length * 110 + 4000));
+ setTimeout(end, Math.min(60000, clean.length * (slow ? 190 : 120) + 4000));
 }
 
-/* ---------------- speech input (STT) ---------------- */
-let rec = null;
-function stopListening(){ try{ if(rec) rec.stop(); }catch(e){} }
+/* ================= voice IN (dictation) =================
+   এক বিরতিতে থেমে যায় না: ছোট ছোট অংশে শুনে জোড়া লাগায়।
+   hold=true  -> চেপে ধরে রাখা পর্যন্ত শোনে, ছাড়লে শেষ।
+   hold=false -> চুপ থাকলে (silenceMs) নিজে শেষ করে। */
+const SRClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+let dict = null;
 function sttError(code){
  const map = {
   "not-allowed":"মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ব্রাউজারের Site settings-এ Microphone চালু করো।",
   "service-not-allowed":"মাইক্রোফোনের অনুমতি দেওয়া হয়নি।",
   "no-speech":"কোনো কথা শোনা যায়নি। আবার চেষ্টা করো।",
   "audio-capture":"মাইক্রোফোন পাওয়া যায়নি।",
-  "network":"Speech Recognition-এর জন্য ইন্টারনেট লাগে। সংযোগ দেখো।",
+  "network":"বলা শোনার জন্য ইন্টারনেট লাগে। সংযোগ দেখো।",
   "aborted":"থামানো হয়েছে।"
  };
- return map[code] || ("Microphone: " + code);
+ return map[code] || ("মাইক্রোফোন সমস্যা: " + code);
 }
-function listen(cb){
- const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
- if(!SR){ alert("এই ব্রাউজারে বলার সুবিধা নেই। Chrome ব্যবহার করো।"); return; }
- stopListening();
+function startDictation(opt){
+ const SR = SRClass();
+ if(!SR){ opt.onError && opt.onError("unsupported"); return null; }
+ stopDictation(true);
  try{ speechSynthesis.cancel(); }catch(e){}
- const r = new SR();
- rec = r;
- let got = false, fatal = false;
- r.lang = "en-US"; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
- r.onstart = () => { avatar("listening"); cb.start && cb.start(); };
- r.onresult = e => {
-  const best = e.results[0][0];
-  got = true;
-  cb.result(best.transcript, best.confidence);
+ const d = {hold: !!opt.hold, acc:"", live:"", lastSpeech:Date.now(), startedAt:Date.now(), rec:null, finished:false, manual:false, timer:null};
+ dict = d;
+ const finish = send => {
+  if(d.finished) return;
+  d.finished = true; clearInterval(d.timer);
+  if(dict === d) dict = null;
+  const text = (d.acc + " " + d.live).replace(/\s+/g, " ").trim();
+  if(send) opt.onFinal && opt.onFinal(text);
  };
- r.onerror = e => {
-  setStatus(sttError(e.error));
-  if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)) fatal = true;
+ d.finish = finish;
+ const segment = () => {
+  if(d.finished) return;
+  const r = new SR();
+  d.rec = r;
+  r.lang = "en-US"; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+  r.onstart = () => { opt.onState && opt.onState("listening"); };
+  r.onresult = e => {
+   let interim = "", fin = "";
+   for(let i = e.resultIndex; i < e.results.length; i++){
+    const res = e.results[i];
+    if(res.isFinal) fin += res[0].transcript + " "; else interim += res[0].transcript;
+   }
+   if(fin){ d.acc = (d.acc + " " + fin).trim(); d.live = ""; } else d.live = interim;
+   d.lastSpeech = Date.now();
+   opt.onLive && opt.onLive((d.acc + " " + d.live).replace(/\s+/g," ").trim());
+  };
+  r.onerror = e => {
+   if(e.error === "no-speech" || e.error === "aborted") return;
+   if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){
+    d.finished = true; clearInterval(d.timer); if(dict === d) dict = null;
+    opt.onError && opt.onError(e.error);
+   }else{
+    opt.onError && opt.onError(e.error);
+   }
+  };
+  r.onend = () => {
+   if(d.finished) return;
+   if(d.live){ d.acc = (d.acc + " " + d.live).trim(); d.live = ""; }
+   if(d.manual){ finish(true); return; }
+   setTimeout(segment, 120);
+  };
+  try{ r.start(); }catch(err){ setTimeout(segment, 300); }
  };
- r.onend = () => { if(rec === r) rec = null; if(!busy && !ttsActive) avatar("idle"); cb.end && cb.end(got, fatal); };
- try{ r.start(); }catch(e){ setStatus(sttError(e.message)); cb.end && cb.end(); }
+ d.timer = setInterval(() => {
+  if(d.finished || d.manual) return;
+  const has = !!(d.acc || d.live);
+  if(!d.hold && has && Date.now() - d.lastSpeech >= (opt.silenceMs || 2200)){ stopDictation(); }
+  else if(!has && Date.now() - d.startedAt > (opt.maxWaitMs || 10000)){ stopDictation(); }
+ }, 250);
+ segment();
+ return d;
+}
+function stopDictation(cancel){
+ const d = dict;
+ if(!d) return;
+ if(cancel){
+  d.finished = true; clearInterval(d.timer); dict = null;
+  try{ d.rec && d.rec.abort(); }catch(e){}
+  return;
+ }
+ d.manual = true;
+ try{ d.rec && d.rec.stop(); }catch(e){}
+ setTimeout(() => { if(!d.finished) d.finish(true); }, 1400);
 }
 
-/* ---------------- AI call (through our Worker) ---------------- */
+/* ================= avatar (mascot state) ================= */
+const BOT_TEXT = {idle:"অনলাইন", listening:"আমি শুনছি… বলো", thinking:"ভাবছি…", speaking:"আমি বলছি…"};
+const MOOD = {idle:"idle", listening:"listen", thinking:"think", speaking:"talk"};
+function avatar(state){
+ setMood($("tutor"), MOOD[state] || "idle");
+ $("botState").textContent = BOT_TEXT[state] || BOT_TEXT.idle;
+ $("stop").classList.toggle("hidden", state === "idle" && !convo);
+}
+
+/* ================= AI call (Worker) ================= */
+function endpoint(){
+ if(WORKER_URL) return WORKER_URL;
+ if(/\.workers\.dev$/i.test(location.hostname)) return "/";
+ return "";
+}
 function aiError(kind, msg){ const e = new Error(msg); e.kind = kind; return e; }
 async function callAI(messages, maxTokens){
  const url = endpoint();
@@ -567,8 +826,8 @@ function friendlyError(e){
   case "nourl": return "AI সার্ভারের লিংক পাওয়া যায়নি।";
   case "network": return e.message === "timeout"
    ? "AI উত্তর দিতে অনেক দেরি করছে (৪৫ সেকেন্ড)। একটু পরে আবার চেষ্টা করো।"
-   : "AI সার্ভারের সঙ্গে সংযোগ হয়নি। ইন্টারনেট চালু আছে কিনা দেখো, তারপর প্রোফাইল থেকে \"সংযোগ পরীক্ষা\" চাপো।";
-  case "quota": return "আজকের ফ্রি AI সীমা শেষ হয়ে গেছে। সীমা প্রতিদিন সকাল ৬টায় (বাংলাদেশ সময়) নতুন হয়। কাল আবার চেষ্টা করো।";
+   : "AI সার্ভারের সঙ্গে সংযোগ হয়নি। ইন্টারনেট চালু আছে কিনা দেখো। দরকার হলে প্রোফাইল → আরও → \"সংযোগ পরীক্ষা\" চাপো।";
+  case "quota": return "আজকের ফ্রি AI সীমা শেষ হয়ে গেছে। সীমা প্রতিদিন সকাল ৬টায় (বাংলাদেশ সময়) নতুন হয়। পাঠ ও কুইজ AI ছাড়াই চলবে, সেগুলো করতে পারো।";
   case "nobinding": return "Worker-এ Workers AI binding (নাম: AI) যোগ করা হয়নি। Cloudflare → Worker → Settings → Bindings থেকে যোগ করো।";
   case "ai_error": return "AI মডেল এই মুহূর্তে উত্তর দিতে পারছে না। একটু পরে আবার চেষ্টা করো।\n(" + e.message.slice(0,200) + ")";
   case "format": return "AI-এর উত্তর বোঝা যায়নি: " + e.message;
@@ -576,10 +835,459 @@ function friendlyError(e){
  }
 }
 
-/* ---------------- Chat ---------------- */
+/* ================= curriculum ================= */
+const UNITS = [
+ {id:"greet", icon:"👋", bn:"সালাম ও অভিবাদন", en:"Greetings", items:[
+  ["Hello","হ্যালো"],["Good morning","সুপ্রভাত"],["Good evening","শুভ সন্ধ্যা"],["Good night","শুভ রাত্রি"],
+  ["How are you?","তুমি কেমন আছো?"],["I am fine, thank you.","আমি ভালো আছি, ধন্যবাদ।"],
+  ["Nice to meet you.","তোমার সঙ্গে দেখা হয়ে ভালো লাগল।"],["Goodbye","বিদায়"]]},
+ {id:"intro", icon:"🙋", bn:"নিজের পরিচয়", en:"About me", items:[
+  ["My name is Ali.","আমার নাম আলী।"],["What is your name?","তোমার নাম কী?"],["I am a student.","আমি একজন ছাত্র।"],
+  ["I am from Bangladesh.","আমি বাংলাদেশ থেকে এসেছি।"],["Where are you from?","তুমি কোথা থেকে এসেছো?"],
+  ["I live in Dhaka.","আমি ঢাকায় থাকি।"],["How old are you?","তোমার বয়স কত?"],["I am twenty years old.","আমার বয়স বিশ বছর।"]]},
+ {id:"family", icon:"👨‍👩‍👧", bn:"পরিবার", en:"Family", items:[
+  ["father","বাবা"],["mother","মা"],["brother","ভাই"],["sister","বোন"],
+  ["grandfather","দাদা / নানা"],["grandmother","দাদি / নানি"],["family","পরিবার"],["This is my father.","ইনি আমার বাবা।"]]},
+ {id:"numbers", icon:"🔢", bn:"সংখ্যা ১ থেকে ১০", en:"Numbers", items:[
+  ["one","এক"],["two","দুই"],["three","তিন"],["four","চার"],["five","পাঁচ"],
+  ["six","ছয়"],["seven","সাত"],["eight","আট"],["nine","নয়"],["ten","দশ"]]},
+ {id:"food", icon:"🍚", bn:"খাবার ও পানীয়", en:"Food and drink", items:[
+  ["water","পানি"],["rice","ভাত"],["bread","রুটি"],["milk","দুধ"],["tea","চা"],["fish","মাছ"],
+  ["egg","ডিম"],["fruit","ফল"],["I am hungry.","আমার খিদে পেয়েছে।"],["I want some water.","আমি একটু পানি চাই।"]]},
+ {id:"daily", icon:"⏰", bn:"দৈনিক কাজ", en:"Daily routine", items:[
+  ["I wake up early.","আমি ভোরে ঘুম থেকে উঠি।"],["I pray five times a day.","আমি দিনে পাঁচবার নামাজ পড়ি।"],
+  ["I eat breakfast.","আমি সকালের নাস্তা খাই।"],["I go to work.","আমি কাজে যাই।"],
+  ["I read a book.","আমি একটি বই পড়ি।"],["I drink water.","আমি পানি পান করি।"],
+  ["I study English.","আমি ইংলিশ পড়ি।"],["I go to sleep.","আমি ঘুমাতে যাই।"]]},
+ {id:"colors", icon:"🎨", bn:"রঙ ও জিনিস", en:"Colors and things", items:[
+  ["red","লাল"],["blue","নীল"],["green","সবুজ"],["white","সাদা"],["black","কালো"],["yellow","হলুদ"],
+  ["book","বই"],["pen","কলম"],["phone","ফোন"],["bag","ব্যাগ"]]},
+ {id:"questions", icon:"❓", bn:"প্রশ্ন করা", en:"Asking questions", items:[
+  ["What","কী"],["Where","কোথায়"],["Who","কে"],["When","কখন"],["Why","কেন"],["How","কীভাবে"],
+  ["What is this?","এটা কী?"],["Where is the masjid?","মসজিদ কোথায়?"],["Who is he?","সে কে?"]]},
+ {id:"market", icon:"🛒", bn:"বাজারে", en:"At the market", items:[
+  ["market","বাজার"],["cheap","সস্তা"],["expensive","দামি"],["How much is this?","এটার দাম কত?"],
+  ["It is too expensive.","এটা অনেক দামি।"],["I want to buy this.","আমি এটা কিনতে চাই।"],
+  ["Can you give me a discount?","কিছু ছাড় দেবেন?"],["Here is the money.","এই নিন টাকা।"]]},
+ {id:"days", icon:"📅", bn:"সপ্তাহের দিন", en:"Days of the week", items:[
+  ["Saturday","শনিবার"],["Sunday","রবিবার"],["Monday","সোমবার"],["Tuesday","মঙ্গলবার"],
+  ["Wednesday","বুধবার"],["Thursday","বৃহস্পতিবার"],["Friday","শুক্রবার"],["Today is Friday.","আজ শুক্রবার।"]]},
+ {id:"home", icon:"🏠", bn:"আমার বাড়ি", en:"My home", items:[
+  ["house","বাড়ি"],["room","ঘর"],["door","দরজা"],["window","জানালা"],["kitchen","রান্নাঘর"],["bed","বিছানা"],
+  ["My house is big.","আমার বাড়ি বড়।"],["The door is open.","দরজা খোলা।"]]},
+ {id:"verbs", icon:"🏃", bn:"কাজের শব্দ", en:"Common verbs", items:[
+  ["go","যাওয়া"],["come","আসা"],["eat","খাওয়া"],["drink","পান করা"],["read","পড়া"],["write","লেখা"],
+  ["sleep","ঘুমানো"],["speak","বলা"],["I can speak English.","আমি ইংলিশ বলতে পারি।"],["I cannot swim.","আমি সাঁতার কাটতে পারি না।"]]}
+];
+UNITS.forEach(u => { u.items = u.items.map(([en, bn]) => ({en, bn})); });
+const ALL = UNITS.flatMap(u => u.items);
+const tokensOf = en => en.replace(/[.?!,]/g, "").trim().split(/\s+/);
+const isSent = it => tokensOf(it.en).length >= 3;
+const SENTS = ALL.filter(isSent);
+
+/* ================= HOME (শিখো) ================= */
+function unitDone(u){ return (S.units[u.id] && S.units[u.id].done) || 0; }
+function renderHome(){
+ const box = $("tab-learn");
+ box.textContent = "";
+ const goal = S.goal, tx = todayXp();
+ const reached = tx >= goal;
+ const nm = S.name || "বন্ধু";
+ const hero = el("div", "hero");
+ hero.append(mascotNode("s", reached ? "cheer" : "idle"));
+ const bub = el("div", "bubble");
+ let msg;
+ if(reached) msg = "মাশাআল্লাহ, " + nm + "! আজকের লক্ষ্য পূর্ণ 🎉";
+ else if(!S.lessons.length) msg = "আসসালামু আলাইকুম, " + nm + "! চলো প্রথম পাঠ দিয়ে শুরু করি।";
+ else msg = "আসসালামু আলাইকুম, " + nm + "! আজ আর " + bnNum(goal - tx) + " XP পেলেই লক্ষ্য পূর্ণ।";
+ bub.append(el("b", "", msg));
+ const g = el("div", "goal"); const gi = el("i"); gi.style.width = Math.min(100, Math.round(tx / goal * 100)) + "%"; g.append(gi);
+ bub.append(g, el("small", "", "আজকের লক্ষ্য: " + bnNum(Math.min(tx, goal)) + " / " + bnNum(goal) + " XP"));
+ hero.append(bub);
+ box.append(hero);
+
+ const rec = UNITS.findIndex(u => unitDone(u) === 0);
+ const list = el("div", "units");
+ UNITS.forEach((u, i) => {
+  const d = unitDone(u);
+  const b = el("button", "unit" + (d ? " done" : "") + (i === rec ? " rec" : ""));
+  b.append(el("div", "ui", u.icon));
+  const t = el("div", "ut");
+  t.append(el("b", "", bnNum(i+1) + ". " + u.bn), el("span", "", u.en + " • " + bnNum(u.items.length) + "টি"));
+  b.append(t);
+  b.append(el("div", "st", d ? "★".repeat(Math.min(d, 3)) + "☆".repeat(3 - Math.min(d, 3)) : ""));
+  b.onclick = () => startLesson({title:u.bn, items:u.items, unitId:u.id, kind:"unit"});
+  list.append(b);
+ });
+ box.append(list);
+
+ const ai = el("div", "aicard");
+ ai.append(el("b", "", "✨ নিজের পছন্দের বিষয়ে পাঠ"));
+ ai.append(el("div", "sub", "যেকোনো বিষয় লেখো (যেমন: হাসপাতালে, ভ্রমণ, অফিস)। টিউটর তোমার জন্য নতুন পাঠ বানাবে।"));
+ const ip = el("input"); ip.type = "text"; ip.placeholder = "বিষয় লেখো..."; ip.maxLength = 60; ip.style.marginTop = "10px";
+ const go = el("button", "wide", "✨ পাঠ বানাও"); go.style.marginTop = "10px";
+ const msgEl = el("div", "sub"); msgEl.style.marginTop = "8px";
+ go.onclick = async () => {
+  const topic = ip.value.trim();
+  if(!topic){ ip.focus(); return; }
+  go.disabled = true; msgEl.textContent = "পাঠ বানানো হচ্ছে...";
+  try{
+   const items = await makeAiLesson(topic);
+   msgEl.textContent = "";
+   startLesson({title:topic, items, kind:"ai"});
+  }catch(e){
+   msgEl.textContent = e.kind ? friendlyError(e) : "পাঠ বানানো যায়নি। আবার চেষ্টা করো।";
+  }finally{ go.disabled = false; }
+ };
+ ai.append(ip, go, msgEl);
+ box.append(ai);
+}
+async function makeAiLesson(topic){
+ const prompt = 'Create ONE short beginner English lesson for a Bangladeshi Muslim student. Topic: ' + topic + '. Use halal, family-friendly examples only.\n'
+  + 'Return ONLY valid JSON, no other text:\n'
+  + '{"items":[{"en":"English word or short sentence","bn":"বাংলা অর্থ"}]}\n'
+  + 'Give exactly 8 items: 4 single words or 2-word phrases, then 4 short sentences (3 to 7 words each). Bengali must be natural and correct.';
+ const text = await callAI([{role:"system", content:"You are a careful English teacher. Output only JSON when asked."},{role:"user", content:prompt}], 900);
+ const data = extractJSON(text);
+ const items = data && Array.isArray(data.items) ? data.items
+  .filter(x => x && typeof x.en === "string" && typeof x.bn === "string" && x.en.trim() && x.bn.trim())
+  .map(x => ({en:x.en.trim().slice(0,80), bn:x.bn.trim().slice(0,120)})) : [];
+ const uniq = []; const seen = new Set();
+ items.forEach(x => { const k = x.en.toLowerCase(); if(!seen.has(k)){ seen.add(k); uniq.push(x); } });
+ if(uniq.length < 4) throw aiError("format", "পাঠ ঠিক ফরম্যাটে আসেনি, আবার চেষ্টা করো");
+ return uniq.slice(0, 10);
+}
+
+/* ================= LESSON ENGINE ================= */
+let L = null;
+function audioBtns(text){
+ const w = el("div", "audio");
+ const a = el("button", "aud", "🔊"); a.setAttribute("aria-label", "শোনো"); a.onclick = () => speak(text);
+ const s = el("button", "aud", "🐢"); s.setAttribute("aria-label", "ধীরে শোনো"); s.onclick = () => speak(text, {slow:true});
+ w.append(a, s);
+ return w;
+}
+function pickOptions(it, field, unitItems){
+ const kind = isSent(it);
+ const out = [it[field]], seen = new Set([it[field]]);
+ const pools = [
+  unitItems.filter(x => x !== it && isSent(x) === kind),
+  ALL.filter(x => x !== it && isSent(x) === kind),
+  ALL.filter(x => x !== it)
+ ];
+ for(const p of pools){
+  for(const x of shuffle(p)){ if(out.length >= 4) break; const v = x[field]; if(!seen.has(v)){ seen.add(v); out.push(v); } }
+  if(out.length >= 4) break;
+ }
+ return shuffle(out);
+}
+function mkQ(type, it, unitItems, retry){
+ const q = {type, it, retry:!!retry};
+ if(type === "meaning") q.options = pickOptions(it, "bn", unitItems);
+ else if(type === "english" || type === "listen") q.options = pickOptions(it, "en", unitItems);
+ else if(type === "arrange") q.tokens = tokensOf(it.en);
+ return q;
+}
+function buildQuestions(items){
+ const pick = shuffle(items).slice(0, 10);
+ const qs = pick.map((it, i) => {
+  const t = isSent(it) ? ["arrange","meaning","listen"][i % 3] : ["meaning","listen","english"][i % 3];
+  return mkQ(t, it, items);
+ });
+ if(SRClass()) shuffle(pick).slice(0, 2).forEach(it => qs.push(mkQ("speak", it, items)));
+ return qs;
+}
+function startLesson(cfg){
+ stopDictation(true); stopSpeaking();
+ const qs = buildQuestions(cfg.items);
+ L = {cfg, qs, i:0, firstTry:0, xp:0, core:qs.filter(q => q.type !== "speak").length, retried:new Set(), answered:false};
+ $("lesson").classList.remove("hidden");
+ document.body.style.overflow = "hidden";
+ if(cfg.skipIntro) nextQ(); else renderIntro();
+}
+function closeLesson(){
+ stopDictation(true); stopSpeaking();
+ $("lesson").classList.add("hidden");
+ document.body.style.overflow = "";
+ L = null;
+ const active = document.querySelector(".tab.active");
+ if(active && active.id === "tab-learn") renderHome();
+ if(active && active.id === "tab-quiz") renderQuizTab();
+ updateChips();
+}
+$("lClose").onclick = () => {
+ if(!L) return;
+ if(L.done || confirm("পাঠ বন্ধ করলে এই পাঠের অগ্রগতি যাবে। বন্ধ করবে?")) closeLesson();
+};
+function setFoot(cls){ const f = $("lFoot"); f.className = cls || ""; $("lFootIn").textContent = ""; return $("lFootIn"); }
+function setProgress(){
+ $("pfill").style.width = (L.qs.length ? Math.round(L.i / L.qs.length * 100) : 0) + "%";
+ $("lXp").textContent = "⭐ " + bnNum(L.xp);
+}
+function renderIntro(){
+ const body = $("lBody"); body.textContent = "";
+ L.i = 0; setProgress();
+ body.append(el("div", "qt", "নতুন যা শিখবে: " + L.cfg.title));
+ body.append(el("div", "sub", "প্রতিটা শুনে নাও (🔊 স্বাভাবিক, 🐢 ধীরে)। তারপর অনুশীলন শুরু।"));
+ const list = el("div", "wlist");
+ L.cfg.items.forEach(it => {
+  const r = el("div", "wr");
+  const t = el("div", "wt"); t.append(el("b", "", it.en), el("div", "sub", it.bn));
+  const a = el("button", "aud", "🔊"); a.onclick = () => speak(it.en);
+  const s = el("button", "aud", "🐢"); s.onclick = () => speak(it.en, {slow:true});
+  r.append(t, a, s); list.append(r);
+ });
+ body.append(list);
+ const f = setFoot();
+ const b = el("button", "wide", "অনুশীলন শুরু করো →");
+ b.onclick = () => nextQ();
+ f.append(b);
+}
+function nextQ(){
+ if(!L) return;
+ if(L.i >= L.qs.length){ finishLesson(); return; }
+ renderQuestion(L.qs[L.i]);
+}
+function afterAnswer(ok, q, correctText, userText){
+ L.answered = true;
+ if(ok){
+  if(q.type !== "speak"){
+   if(!q.retry) L.firstTry++;
+   L.xp += q.retry ? 5 : 10;
+  }
+  sfxOk();
+ }else{
+  sfxBad();
+  if(q.type !== "speak" && userText) addMistake(userText, correctText, q.it.en);
+  if(q.type !== "speak" && !q.retry && !L.retried.has(q.it.en)){
+   L.retried.add(q.it.en);
+   L.qs.push(mkQ(isSent(q.it) ? "meaning" : "listen", q.it, L.cfg.items, true));
+  }
+ }
+ setProgress();
+ const f = setFoot(ok ? "ok" : "bad");
+ const row = el("div", "fb");
+ row.append(mascotNode("s", ok ? "cheer" : (Math.random() < .5 ? "angry" : "sad")));
+ const t = el("div", "t");
+ if(ok){
+  t.append(el("b", "", ["মাশাআল্লাহ! একদম ঠিক!","চমৎকার!","বাহ্‌, ঠিক ধরেছ!","দারুণ হচ্ছে!"][Math.floor(Math.random()*4)]));
+ }else{
+  t.append(el("b", "", ["ইশ্‌! আরেকটু হলেই হতো","উঁহু, ঠিক হয়নি","আবার চেষ্টা করবো, ইনশাআল্লাহ"][Math.floor(Math.random()*3)]));
+  t.append(el("div", "", "ঠিক উত্তর: " + correctText));
+ }
+ row.append(t); f.append(row);
+ const c = el("button", "wide cont", "চালিয়ে যাও");
+ c.onclick = () => { L.i++; nextQ(); };
+ f.append(c);
+ c.focus();
+}
+function renderQuestion(q){
+ const body = $("lBody"); body.textContent = "";
+ L.answered = false; setProgress();
+ const it = q.it;
+ const f = setFoot();
+ const lockOpts = (btns, idx, correctIdx) => {
+  btns.forEach(b => { b.disabled = true; });
+  btns[correctIdx].classList.add("ok");
+  if(idx !== correctIdx) btns[idx].classList.add("bad");
+ };
+ if(q.type === "meaning" || q.type === "english" || q.type === "listen"){
+  if(q.type === "meaning"){
+   body.append(el("div", "qt", "এর অর্থ কী?"), el("div", "qbig", it.en), audioBtns(it.en));
+  }else if(q.type === "english"){
+   body.append(el("div", "qt", "ইংরেজিতে কী হবে?"), el("div", "qbn", it.bn));
+  }else{
+   body.append(el("div", "qt", "যা শুনলে সেটা বেছে নাও"));
+   const row = el("div", "audio");
+   const a = el("button", "aud bigbtn", "🔊"); a.onclick = () => speak(it.en);
+   const s = el("button", "aud", "🐢"); s.onclick = () => speak(it.en, {slow:true});
+   row.append(a, s); body.append(row);
+  }
+  const correctText = (q.type === "meaning") ? it.bn : it.en;
+  const correctIdx = q.options.indexOf(correctText);
+  const btns = [];
+  q.options.forEach((o, idx) => {
+   const b = el("button", "opt", o); btns.push(b);
+   b.onclick = () => {
+    if(L.answered) return;
+    lockOpts(btns, idx, correctIdx);
+    afterAnswer(idx === correctIdx, q, correctText, o);
+   };
+   body.append(b);
+  });
+  if(q.type !== "english") setTimeout(() => { if(L && L.qs[L.i] === q) speak(it.en); }, 300);
+ }
+ else if(q.type === "arrange"){
+  body.append(el("div", "qt", "বাক্যটি ইংরেজিতে সাজাও"), el("div", "qbn", it.bn));
+  const line = el("div", "aline"), bank = el("div", "abank");
+  const tiles = shuffle(q.tokens.map((t, i) => ({t, i})));
+  let chosen = [];
+  const check = el("button", "wide", "যাচাই করো");
+  check.disabled = true;
+  const redraw = () => {
+   line.textContent = ""; bank.textContent = "";
+   chosen.forEach(o => { const b = el("button", "tile", o.t); b.onclick = () => { if(L.answered) return; chosen = chosen.filter(x => x !== o); redraw(); }; line.append(b); });
+   tiles.forEach(o => { const b = el("button", "tile" + (chosen.includes(o) ? " used" : ""), o.t); b.onclick = () => { if(L.answered) return; chosen.push(o); redraw(); }; bank.append(b); });
+   check.disabled = !chosen.length;
+  };
+  redraw();
+  body.append(line, bank);
+  check.onclick = () => {
+   if(L.answered) return;
+   const mine = chosen.map(o => o.t).join(" ");
+   const ok = mine.toLowerCase() === q.tokens.join(" ").toLowerCase();
+   afterAnswer(ok, q, it.en, mine);
+   speak(it.en);
+  };
+  f.append(check);
+ }
+ else if(q.type === "speak"){
+  body.append(el("div", "qt", "জোরে বলো"), el("div", "qbig", it.en), audioBtns(it.en), el("div", "sub", it.bn));
+  const wrap = el("div", "center");
+  const mic = el("button", "mic-big", "🎙");
+  const st = el("div", "sub", "🎙 চেপে বলো, থামলেই যাচাই হবে");
+  st.style.minHeight = "44px";
+  mic.onclick = () => {
+   if(L.answered) return;
+   if(dict){ stopDictation(); return; }
+   mic.classList.add("rec"); st.textContent = "শুনছি… বলো";
+   startDictation({
+    hold:false, silenceMs:1500, maxWaitMs:9000,
+    onLive: t => { st.textContent = "“" + t + "”"; },
+    onError: c => { mic.classList.remove("rec"); st.textContent = sttError(c); },
+    onFinal: t => {
+     mic.classList.remove("rec");
+     if(!L || L.qs[L.i] !== q) return;
+     if(!t){ st.textContent = "কিছু শোনা যায়নি। আবার 🎙 চাপো।"; return; }
+     const tw = words(it.en), ok = align(tw, words(t));
+     const pct = tw.length ? Math.round(ok.filter(Boolean).length / tw.length * 100) : 0;
+     S.practice.tries++; if(pct >= 70) S.practice.good++;
+     tw.forEach((w, i) => { if(!ok[i]) S.practice.weak[w] = (S.practice.weak[w]||0) + 1; });
+     bump("practice");
+     if(pct >= 70){ L.xp += 5; afterAnswer(true, q, it.en); }
+     else afterAnswer(false, q, it.en + "   (ব্রাউজার শুনেছে: “" + t + "”)");
+     save();
+    }
+   });
+  };
+  wrap.append(mic, st); body.append(wrap);
+  const skip = el("button", "small wide", "এখন বলতে পারছি না →");
+  skip.onclick = () => { stopDictation(true); L.i++; nextQ(); };
+  f.append(skip);
+  setTimeout(() => { if(L && L.qs[L.i] === q) speak(it.en); }, 300);
+ }
+}
+function finishLesson(){
+ L.done = true;
+ stopDictation(true);
+ const c = L.cfg;
+ const core = Math.max(1, L.core);
+ const acc = Math.round(L.firstTry / core * 100);
+ const before = todayXp();
+ const gained = L.xp + 10;
+ S.xp += gained; bump("xp", gained);
+ c.items.forEach(it => addWord(it.en, it.bn));
+ if(c.kind === "unit"){
+  const u = S.units[c.unitId] || {done:0, best:0};
+  u.done++; u.best = Math.max(u.best, acc); S.units[c.unitId] = u;
+  S.lessons.push({date:today(), title:c.title}); bump("lessons");
+ }else if(c.kind === "review"){
+  S.quiz.total += core; S.quiz.correct += L.firstTry;
+  S.quiz.history.push({date:today(), score:L.firstTry, n:core});
+  if(S.quiz.history.length > 30) S.quiz.history.shift();
+  bump("quizzes");
+ }else{
+  S.lessons.push({date:today(), title:c.title}); bump("lessons");
+ }
+ if(S.lessons.length > 200) S.lessons.shift();
+ save();
+ const reachedNow = before < S.goal && todayXp() >= S.goal;
+ const body = $("lBody"); body.textContent = "";
+ $("pfill").style.width = "100%";
+ const res = el("div", "resbox");
+ const mood = acc >= 80 ? "cheer" : (acc >= 50 ? "idle" : "sad");
+ res.append(mascotNode("l", mood));
+ res.append(el("h2", "", acc >= 80 ? "মাশাআল্লাহ! চমৎকার!" : acc >= 50 ? "ভালো হয়েছে, আলহামদুলিল্লাহ" : "আরেকবার করলে আরও ভালো হবে"));
+ res.append(el("div", "sub", c.title));
+ const stats = el("div", "rstats");
+ [["⭐ XP", "+" + bnNum(gained)], ["🎯 সঠিক", bnNum(acc) + "%"], ["📚 নতুন", bnNum(c.items.length)]].forEach(([k, v]) => {
+  const d = el("div", "rs"); d.append(el("b", "", v), el("span", "", k)); stats.append(d);
+ });
+ res.append(stats);
+ if(reachedNow) res.append(el("p", "", "🎉 আজকের লক্ষ্য পূর্ণ হয়েছে, মাশাআল্লাহ!"));
+ body.append(res);
+ const f = setFoot();
+ const ni = c.kind === "unit" ? UNITS.findIndex(u => u.id === c.unitId) + 1 : 0;
+ if(c.kind === "unit" && ni > 0 && ni < UNITS.length){
+  const nx = el("button", "wide", "পরের পাঠ: " + UNITS[ni].bn + " →");
+  nx.onclick = () => { const u = UNITS[ni]; startLesson({title:u.bn, items:u.items, unitId:u.id, kind:"unit"}); };
+  f.append(nx);
+  const home = el("button", "small wide", "শিখো-তে ফিরে যাও"); home.style.marginTop = "10px";
+  home.onclick = closeLesson; f.append(home);
+ }else{
+  const home = el("button", "wide", "চালিয়ে যাও"); home.onclick = closeLesson; f.append(home);
+ }
+ if(acc >= 50){ confetti(); sfxWin(); } else sfxBad();
+}
+
+/* ================= QUIZ tab ================= */
+function learnedItems(){
+ const items = [], seen = new Set();
+ UNITS.forEach(u => { if(unitDone(u) > 0) u.items.forEach(it => { items.push(it); seen.add(it.en.toLowerCase()); }); });
+ Object.values(S.words).forEach(w => { if(w.bn && !seen.has(w.en.toLowerCase())){ items.push({en:w.en, bn:w.bn}); seen.add(w.en.toLowerCase()); } });
+ return items;
+}
+function mistakeItems(){
+ const out = [], seen = new Set();
+ S.mistakes.slice().reverse().forEach(m => {
+  const it = ALL.find(x => x.en === m.note);
+  if(it && !seen.has(it.en)){ seen.add(it.en); out.push(it); }
+ });
+ return out;
+}
+function renderQuizTab(){
+ const box = $("tab-quiz"); box.textContent = "";
+ box.append(el("h3", "", "🎯 কুইজ"));
+ const pool = learnedItems();
+ box.append(el("p", "sub", "তোমার শেখা শব্দ ও বাক্য থেকে প্রশ্ন আসবে। AI লাগে না, তাই সবসময় চলে।"));
+ if(pool.length < 4){
+  const b = el("div", "box");
+  b.append(el("div", "", "আগে অন্তত একটা পাঠ শেষ করো, তারপর কুইজ খুলবে।"));
+  const go = el("button", "wide", "🏠 পাঠে যাও"); go.style.marginTop = "10px"; go.onclick = () => showTab("learn");
+  b.append(go); box.append(b);
+  return;
+ }
+ const go = el("button", "wide", "🔁 রিভিউ কুইজ শুরু করো");
+ go.onclick = () => startLesson({title:"রিভিউ কুইজ", items:shuffle(pool).slice(0, 10), kind:"review", skipIntro:true});
+ box.append(go);
+ const mi = mistakeItems();
+ if(mi.length){
+  const m = el("button", "small wide", "🎯 আমার ভুলগুলো শোধরাই (" + bnNum(mi.length) + ")"); m.style.marginTop = "10px";
+  m.onclick = () => {
+   let items = mi.slice(0, 8);
+   if(items.length < 4) items = items.concat(shuffle(pool.filter(p => !items.includes(p))).slice(0, 4 - items.length));
+   startLesson({title:"ভুল শোধরানো", items, kind:"review", skipIntro:true});
+  };
+  box.append(m);
+ }
+ const st = el("div", "box");
+ st.append(
+  statRow("মোট প্রশ্ন", bnNum(S.quiz.total)),
+  statRow("গড় সঠিক", S.quiz.total ? bnNum(Math.round(S.quiz.correct / S.quiz.total * 100)) + "%" : "—")
+ );
+ box.append(st);
+}
+function statRow(label, value){
+ const r = el("div", "stat");
+ r.append(el("span", "", label), el("b", "", String(value)));
+ return r;
+}
+
+/* ================= TUTOR CHAT ================= */
 let history = [];
 let busy = false;
 let voiceInput = false;
+let convo = false, convoEmpty = 0;
 
 function memorySummary(){
  const words = Object.values(S.words).slice(-12).map(w => w.en).join(", ") || "none yet";
@@ -588,17 +1296,18 @@ function memorySummary(){
 }
 function systemPrompt(){
  const m = memorySummary();
- return `You are a kind, patient personal English teacher for ${S.name || "the student"}, a beginner from Bangladesh. Use very simple English plus short Bengali explanations. Be friendly like a friend; never scold.
+ const done = UNITS.filter(u => unitDone(u) > 0).map(u => u.en).join(", ") || "none yet";
+ return `You are "Yumnela Tutor", a warm, professional personal English teacher for ${S.name || "the student"}, a Bangladeshi Muslim beginner. Lead the lesson like a real teacher: one small step at a time, then wait for the student's answer. Use very simple English plus short Bengali explanations. Be friendly like a kind older friend; never scold. Keep EVERY reply short (maximum 5 short lines).
 Rules:
-1. Check spelling, grammar and naturalness of the student's English. If correct, praise briefly. If wrong, show the corrected sentence and explain the mistake in simple Bengali.
-2. For pronunciation questions show: Word, easy Bengali pronunciation, IPA only if you are sure, Bengali meaning, one example.
-3. Translate Bengali sentences into natural English and give the Bengali meaning.
-4. A message starting with "(Spoken)" came from speech-to-text, so you only see text. Never claim the pronunciation was good or bad because of spelling; say that audio checking is not available.
-5. Keep answers short. Teach one thing at a time and end with one small question or task.
-6. Student memory - recent words: ${m.words}. Recent mistakes: ${m.mist}. Revise them naturally when relevant.
-7. Behave like a warm, professional teacher: one small step at a time, then wait for the student's answer.
-8. Only if the student made a mistake or learned new words, add as the very last line exactly: #LOG {"fix":[["wrong","right","Bengali note"]],"words":[["word","বাংলা অর্থ"]]} (max 3 items each, valid JSON, never mention this line).
-9. ISLAMIC MANNERS: The student is a Muslim. The app already greeted with salam at the start, so do not repeat it, but answer "Wa alaikum assalam" when the student gives salam. Use Bismillah, InshaAllah, Alhamdulillah and JazakAllah khair naturally, not in every sentence. Choose example sentences from halal, family-friendly daily life (family, masjid, school, work, halal food, Ramadan, Eid, travel). Never use examples about alcohol, pork, dating, gambling or music. Be respectful of Islam and do not give religious rulings; say to ask a trusted scholar.${convo ? "\n10. CONVERSATION MODE (your answer is spoken aloud): reply in at most 3 short sentences, English first, one tiny Bengali help line only if needed, and end with one simple question so the student keeps talking." : ""}`;
+1. If the student's English has a mistake: praise one thing, show the corrected sentence, explain in one simple Bengali line. If it is correct: praise briefly and take one step forward.
+2. If the message is only one word or looks unfinished (for example just "What"), do NOT lecture and do NOT assume it is a mistake. Reply with ONE short friendly line asking them to say the full sentence, with one tiny example.
+3. For pronunciation questions show: Word, easy Bengali pronunciation, Bengali meaning, one example. Give IPA only if you are sure.
+4. Translate Bengali sentences into natural English and give the Bengali meaning.
+5. A message starting with "(Spoken)" came from speech-to-text, so you only see text. Never claim the pronunciation was good or bad because of spelling; say that audio checking is not available.
+6. End with one small question or one tiny task.
+7. Student memory - lessons done: ${done}. Recent words: ${m.words}. Recent mistakes: ${m.mist}. Revise them naturally when relevant.
+8. Only if the student made a real mistake or learned new words, add as the very last line exactly: #LOG {"fix":[["wrong","right","Bengali note"]],"words":[["word","বাংলা অর্থ"]]} (max 3 items each, valid JSON, never mention this line).
+9. ISLAMIC MANNERS: The student is a Muslim. The app already greeted with salam, so do not repeat it, but answer "Wa alaikum assalam" when the student gives salam. Use Bismillah, InshaAllah, Alhamdulillah, JazakAllah khair naturally, not in every sentence. Choose examples from halal, family-friendly daily life (family, masjid, school, work, halal food, Ramadan, Eid, travel). Never use examples about alcohol, pork, dating, gambling or music. Do not give religious rulings; say to ask a trusted scholar.${convo ? "\n10. CONVERSATION MODE (your answer is spoken aloud): reply in at most 3 short sentences, English first, one tiny Bengali help line only if needed, and end with one simple question so the student keeps talking." : ""}`;
 }
 function parseLog(text){
  const i = text.lastIndexOf("#LOG");
@@ -616,13 +1325,14 @@ function applyLog(log){
  if(Array.isArray(log.fix)) log.fix.slice(0,3).forEach(f => { if(Array.isArray(f)) addMistake(f[0], f[1], f[2]); });
  if(Array.isArray(log.words)) log.words.slice(0,3).forEach(w => { if(Array.isArray(w)) addWord(w[0], w[1]); });
 }
-function addMessage(text, type, speakBtn){
+function addMessage(text, type, withAudio){
  const div = el("div", "msg " + type);
  div.append(document.createTextNode(text));
- if(speakBtn){
-  const b = el("button", "mini", "🔊");
-  b.onclick = () => speakEnglish(text);
-  div.append(document.createElement("br"), b);
+ if(withAudio){
+  div.append(document.createElement("br"));
+  const b = el("button", "mini", "🔊"); b.onclick = () => speak(text);
+  const s = el("button", "mini", "🐢 ধীরে"); s.onclick = () => speak(text, {slow:true});
+  div.append(b, s);
  }
  chat.appendChild(div);
  chat.scrollTop = chat.scrollHeight;
@@ -631,9 +1341,22 @@ function addMessage(text, type, speakBtn){
 function greet(){
  chat.textContent = "";
  const n = S.name || "বন্ধু";
- addMessage("আসসালামু আলাইকুম, " + n + "! 🌙\n\nBismillah. I am your English teacher. You can type or speak in English, and I will help you, InshaAllah.\n\nবাংলায় লিখলেও আমি বুঝব।", "ai", true);
+ addMessage("আসসালামু আলাইকুম, " + n + "! 🌙\n\nBismillah. I am your English teacher. Let's practice together, InshaAllah.\n\nনিচের যেকোনো একটা বেছে নাও, অথবা নিজে ইংলিশে লেখো / বলো। বাংলায় লিখলেও আমি বুঝব।", "ai", true);
 }
-
+const QUICK = [
+ ["🙋 নিজের পরিচয় দিই", "Let's practice introducing myself. Please ask me questions one by one."],
+ ["🛒 দোকানে কথা", "Let's do a role-play. You are a shopkeeper and I am a customer. Start the conversation."],
+ ["❓ আমাকে প্রশ্ন করো", "Please ask me one easy question in English to practice."],
+ ["✍ আমার ভুল শোধরাও", "I will write a sentence. Please correct my mistakes and explain in Bengali."]
+];
+function renderQuick(){
+ const q = $("quick"); q.textContent = "";
+ QUICK.forEach(([label, prompt]) => {
+  const b = el("button", "", label);
+  b.onclick = () => askAI(prompt);
+  q.append(b);
+ });
+}
 async function askAI(text){
  text = (text||"").trim();
  if(!text || busy) return;
@@ -642,22 +1365,21 @@ async function askAI(text){
  busy = true;
  addMessage(text, "user");
  input.value = "";
- setStatus("AI ভাবছে...");
+ setStatus("টিউটর ভাবছে...");
  avatar("thinking");
  $("send").disabled = true;
-
  history.push({role:"user", content: wasVoice ? "(Spoken) " + text : text});
  try{
-  const answer = await callAI([{role:"system", content:systemPrompt()}, ...history.slice(-10)], 600);
+  const answer = await callAI([{role:"system", content:systemPrompt()}, ...history.slice(-10)], 500);
   const {clean, log} = parseLog(answer);
   applyLog(log);
   history.push({role:"assistant", content: clean || answer});
   addMessage(clean || answer, "ai", true);
   S.msgs++; bump("msgs"); save();
   setStatus(HINT);
-  const spokenText = clean || answer;
-  if(convo){ speakEnglish(spokenText, () => { if(convo) setTimeout(startVoiceTurn, 300); }); }
-  else if(wasVoice || S.autoSpeak) speakEnglish(spokenText);
+  const spoken = clean || answer;
+  if(convo){ speak(spoken, {done: () => { if(convo) setTimeout(startVoiceTurn, 350); }}); }
+  else if(wasVoice || S.autoSpeak) speak(spoken);
  }catch(e){
   history.pop();
   addMessage(friendlyError(e), "ai");
@@ -665,87 +1387,91 @@ async function askAI(text){
   if(convo) setConvo(false);
  }finally{
   busy = false;
-  if(!ttsActive && !rec) avatar("idle");
+  if(!ttsActive && !dict) avatar("idle");
   $("send").disabled = false;
  }
 }
-
 $("send").onclick = () => askAI(input.value);
 input.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) askAI(input.value); });
 
-$("mic").onclick = () => {
- listen({
-  start(){ setStatus("শুনছি... ইংলিশে বলো"); $("mic").classList.add("rec"); },
-  result(spoken){ setStatus("তুমি বলেছ: " + spoken); voiceInput = true; askAI(spoken); },
-  end(){ $("mic").classList.remove("rec"); }
+/* mic: ধরে রাখলে ধরে রাখা পর্যন্ত, একবার চাপলে থামা পর্যন্ত */
+const mic = $("mic");
+let pressAt = 0;
+function startTalk(hold){
+ input.value = ""; input.placeholder = "শুনছি… বলো";
+ mic.classList.add("rec");
+ const reset = () => { mic.classList.remove("rec"); input.placeholder = "ইংলিশে লেখো..."; if(!busy && !ttsActive) avatar("idle"); };
+ const d = startDictation({
+  hold, silenceMs:2200, maxWaitMs:10000,
+  onState: () => avatar("listening"),
+  onLive: t => { input.value = t; },
+  onError: c => { reset(); setStatus(c === "unsupported" ? "এই ব্রাউজারে বলার সুবিধা নেই। Chrome ব্যবহার করো।" : sttError(c)); },
+  onFinal: t => {
+   reset(); input.value = "";
+   if(t){ voiceInput = true; askAI(t); } else setStatus("কিছু শোনা যায়নি। আবার চেষ্টা করো।");
+  }
  });
+ if(!d) reset();
+}
+mic.addEventListener("contextmenu", e => e.preventDefault());
+mic.addEventListener("pointerdown", e => {
+ e.preventDefault();
+ try{ mic.setPointerCapture(e.pointerId); }catch(err){}
+ if(busy) return;
+ if(dict && !dict.hold){ stopDictation(); pressAt = 0; return; }
+ pressAt = Date.now();
+ startTalk(true);
+});
+const micRelease = () => {
+ if(!pressAt) return;
+ const held = Date.now() - pressAt; pressAt = 0;
+ if(!dict) return;
+ if(held >= 450) stopDictation(); else dict.hold = false;
 };
-let convo = false, convoEmpty = 0;
+mic.addEventListener("pointerup", micRelease);
+mic.addEventListener("pointercancel", micRelease);
+
 function setConvo(on){
  convo = on; convoEmpty = 0;
  $("convo").classList.toggle("on", on);
  if(on){ setStatus("🗣 কথোপকথন চালু — কথা বলো, শেষ করতে ⏹ চাপো"); startVoiceTurn(); }
- else { stopListening(); stopSpeaking(); avatar("idle"); setStatus(HINT); }
+ else { stopDictation(true); stopSpeaking(); avatar("idle"); setStatus(HINT); }
 }
 function startVoiceTurn(){
  if(!convo || busy) return;
- listen({
-  start(){ setStatus("শুনছি... বলো"); },
-  result(spoken){ convoEmpty = 0; setStatus("তুমি বলেছ: " + spoken); voiceInput = true; askAI(spoken); },
-  end(got, fatal){
-   if(!convo || got || busy) return;
-   if(fatal){ setConvo(false); return; }
-   convoEmpty++;
-   if(convoEmpty >= 3){ setConvo(false); setStatus("অনেকক্ষণ কিছু শোনা যায়নি, কথোপকথন বন্ধ করা হয়েছে।"); }
-   else setTimeout(startVoiceTurn, 400);
+ startDictation({
+  hold:false, silenceMs:2200, maxWaitMs:9000,
+  onState: () => avatar("listening"),
+  onLive: t => setStatus("শুনছি: " + t),
+  onError: c => { setStatus(c === "unsupported" ? "এই ব্রাউজারে বলার সুবিধা নেই। Chrome ব্যবহার করো।" : sttError(c)); setConvo(false); },
+  onFinal: t => {
+   if(!convo) return;
+   if(t){ convoEmpty = 0; voiceInput = true; askAI(t); }
+   else{
+    convoEmpty++;
+    if(convoEmpty >= 3){ setConvo(false); setStatus("অনেকক্ষণ কিছু শোনা যায়নি, কথোপকথন বন্ধ করা হয়েছে।"); }
+    else startVoiceTurn();
+   }
   }
  });
 }
 $("convo").onclick = () => setConvo(!convo);
-$("stop").onclick = () => {
- setConvo(false);
- stopListening();
- stopSpeaking();
- avatar("idle");
- setStatus(HINT);
-};
+$("stop").onclick = () => { setConvo(false); stopDictation(true); stopSpeaking(); mic.classList.remove("rec"); avatar("idle"); setStatus(HINT); };
 $("clear").onclick = () => {
- setConvo(false);
- history = [];
- chat.textContent = "";
- addMessage("নতুন চ্যাট শুরু! আজ কী শিখতে চাও?\nWhat do you want to learn today?", "ai");
- setStatus(HINT);
+ setConvo(false); history = [];
+ greet(); setStatus(HINT);
 };
+function syncSlow(){ $("slowBtn").classList.toggle("on", !!S.slow); }
+$("slowBtn").onclick = () => { S.slow = !S.slow; save(); syncSlow(); setStatus(S.slow ? "🐢 ধীরে বলার মোড চালু" : "স্বাভাবিক গতিতে বলবে"); };
 
-/* ---------------- Speaking practice ---------------- */
-const SENTENCES = [
- ["Hello, how are you?","হ্যালো, তুমি কেমন আছো?"],
- ["I am fine, thank you.","আমি ভালো আছি, ধন্যবাদ।"],
- ["Nice to meet you.","তোমার সঙ্গে দেখা হয়ে ভালো লাগল।"],
- ["I live in Bangladesh.","আমি বাংলাদেশে থাকি।"],
- ["I am learning English.","আমি ইংলিশ শিখছি।"],
- ["I want to speak English.","আমি ইংলিশ বলতে চাই।"],
- ["What is your name?","তোমার নাম কী?"],
- ["Where are you from?","তুমি কোথা থেকে এসেছো?"],
- ["I like to read books.","আমি বই পড়তে ভালোবাসি।"],
- ["Please speak slowly.","দয়া করে ধীরে বলো।"],
- ["I will go to school today.","আমি আজ স্কুলে যাব।"],
- ["Can you help me, please?","তুমি কি আমাকে সাহায্য করতে পারবে?"],
- ["I do not understand.","আমি বুঝতে পারছি না।"],
- ["Thank you very much.","অনেক ধন্যবাদ।"],
- ["See you tomorrow.","কাল দেখা হবে।"],
- ["This is my phone.","এটা আমার ফোন।"]
-];
+/* ================= LISTEN & SPEAK ================= */
 let spIdx = null;
-let spCustom = null;
-function spTarget(){
- if(spCustom) return spCustom;
- if(spIdx === null) spIdx = S.practice.tries % SENTENCES.length;
- const s = SENTENCES[spIdx % SENTENCES.length];
- return {en:s[0], bn:s[1]};
+function spItem(){
+ if(spIdx === null) spIdx = S.practice.tries % SENTS.length;
+ return SENTS[spIdx % SENTS.length];
 }
 function renderSpeak(){
- const t = spTarget();
+ const t = spItem();
  $("spTarget").textContent = t.en;
  $("spBn").textContent = t.bn || "";
  $("spResult").classList.add("hidden");
@@ -768,30 +1494,24 @@ function align(target, heard){
  }
  return ok;
 }
-function showSpeakResult(heardText, confidence){
- const t = spTarget();
+function showSpeakResult(heardText){
+ const t = spItem();
  const tw = words(t.en), hw = words(heardText);
  const ok = align(tw, hw);
  const hit = ok.filter(Boolean).length;
  const pct = tw.length ? Math.round(hit / tw.length * 100) : 0;
  const box = $("spResult");
- box.textContent = "";
- box.classList.remove("hidden");
-
+ box.textContent = ""; box.classList.remove("hidden");
  const line = el("div", "big");
- tw.forEach((w, i) => { const s = el("span", ok[i] ? "w-ok" : "w-bad", w); line.append(s, document.createTextNode(" ")); });
+ tw.forEach((w, i) => { line.append(el("span", ok[i] ? "w-ok" : "w-bad", w), document.createTextNode(" ")); });
  box.append(line);
- box.append(el("div", "", "ব্রাউজার শুনেছে: \"" + heardText + "\""));
- let sum = "শব্দ মিল: " + pct + "% (" + hit + "/" + tw.length + ")";
- if(confidence > 0) sum += " • ব্রাউজারের নিশ্চয়তা: " + Math.round(confidence*100) + "%";
- box.append(el("div", "sub", sum));
-
+ box.append(el("div", "", "ব্রাউজার শুনেছে: “" + heardText + "”"));
+ box.append(el("div", "sub", "শব্দ মিল: " + bnNum(pct) + "% (" + bnNum(hit) + "/" + bnNum(tw.length) + ")"));
  const missed = tw.filter((w,i) => !ok[i]);
- if(pct >= 90){ box.append(el("div", "", "👏 মাশাআল্লাহ! ব্রাউজার পুরো বাক্যটি ঠিকমতো বুঝেছে।")); confetti(); }
+ if(pct >= 90){ box.append(el("div", "", "👏 মাশাআল্লাহ! পুরো বাক্যটি ঠিকমতো বোঝা গেছে।")); confetti(); sfxWin(); }
  else if(missed.length){
   box.append(el("div", "", "আবার অভ্যাস করো: " + missed.join(", ")));
-  const b = el("button", "mini", "🔊 শব্দগুলো শোনো");
-  b.onclick = () => speakEnglish(missed.join(". "));
+  const b = el("button", "mini", "🔊 শব্দগুলো শোনো"); b.onclick = () => speak(missed.join(". "), {slow:true});
   box.append(b);
  }
  S.practice.tries++;
@@ -799,220 +1519,81 @@ function showSpeakResult(heardText, confidence){
  missed.forEach(w => { S.practice.weak[w] = (S.practice.weak[w]||0) + 1; });
  bump("practice"); save();
 }
-$("spListen").onclick = () => speakEnglish(spTarget().en);
-$("spNext").onclick = () => {
- spCustom = null;
- spIdx = ((spIdx === null ? S.practice.tries : spIdx) + 1) % SENTENCES.length;
- renderSpeak();
-};
+$("spListen").onclick = () => speak(spItem().en);
+$("spSlow").onclick = () => speak(spItem().en, {slow:true});
+$("spNext").onclick = () => { spIdx = ((spIdx === null ? S.practice.tries : spIdx) + 1) % SENTS.length; renderSpeak(); };
 $("spSpeak").onclick = () => {
- listen({
-  start(){ $("spSpeak").textContent = "🎙 শুনছি..."; },
-  result(spoken, conf){ showSpeakResult(spoken, conf); },
-  end(){ $("spSpeak").textContent = "🎙 বলো"; }
+ const b = $("spSpeak");
+ if(dict){ stopDictation(); return; }
+ b.textContent = "🎙 শুনছি...";
+ const back = () => { b.textContent = "🎙 বলো"; };
+ const d = startDictation({
+  hold:false, silenceMs:1600, maxWaitMs:9000,
+  onLive: t => { b.textContent = "🎙 " + (t.length > 18 ? "…" + t.slice(-18) : t); },
+  onError: c => { back(); $("spResult").classList.remove("hidden"); $("spResult").textContent = c === "unsupported" ? "এই ব্রাউজারে বলার সুবিধা নেই। Chrome ব্যবহার করো।" : sttError(c); },
+  onFinal: t => { back(); if(t) showSpeakResult(t); else { $("spResult").classList.remove("hidden"); $("spResult").textContent = "কিছু শোনা যায়নি। আবার চেষ্টা করো।"; } }
  });
-};
-function practiceWith(sentence){
- spCustom = {en:sentence, bn:""};
- showTab("speak");
-}
-
-/* ---------------- Lessons ---------------- */
-const TOPICS = [
- "Greetings and saying hello","Introducing yourself","Family members","Numbers 1 to 20",
- "Days of the week","Colors","Common verbs (go, come, eat, drink)","Food and drink",
- "My daily routine","Telling the time","Asking questions (what, where, who)",
- "Present simple with I, you, we, they","Present simple with he, she, it (add s)",
- "This, that, these, those","Prepositions: in, on, at","At the market (shopping)",
- "Weather","My house and rooms","Can and can't","Past simple: went, ate, saw"
-];
-let lessonShown = false;
-function renderLesson(L){
- lessonShown = true;
- const box = $("lessonBody");
- box.textContent = "";
- box.append(el("h3", "", L.title || "Lesson"));
- if(L.intro_bn) box.append(el("p", "", L.intro_bn));
- (L.words || []).forEach((w, wi) => {
-  if(!w || !w.en) return;
-  const row = el("div", "word");
-  row.style.animationDelay = (wi * 90) + "ms";
-  const left = el("div");
-  left.append(el("b", "", w.en));
-  const meta = [w.pron_bn, w.bn].filter(Boolean).join("  •  ");
-  if(meta) left.append(el("div", "sub", meta));
-  if(w.example) left.append(el("div", "sub", "e.g. " + w.example));
-  const b = el("button", "mini", "🔊");
-  b.onclick = () => speakEnglish(w.en + ". " + (w.example || ""));
-  row.append(left, b);
-  box.append(row);
- });
- if(L.grammar_bn){ box.append(el("h3", "", "ব্যাকরণ")); box.append(el("p", "", L.grammar_bn)); }
- if(Array.isArray(L.practice) && L.practice.length){
-  box.append(el("h3", "", "অভ্যাস করো"));
-  L.practice.forEach(s => {
-   if(typeof s !== "string") return;
-   const row = el("div", "word");
-   row.append(el("div", "", s));
-   const act = el("div");
-   const a = el("button", "mini", "🔊"); a.onclick = () => speakEnglish(s);
-   const m = el("button", "mini", "🎙"); m.onclick = () => practiceWith(s);
-   act.append(a, document.createTextNode(" "), m);
-   row.append(act);
-   box.append(row);
-  });
- }
-}
-$("newLesson").onclick = async () => {
- if(busy) return;
- busy = true; $("newLesson").disabled = true;
- $("lessonBody").textContent = "পাঠ তৈরি হচ্ছে...";
- const topic = TOPICS[S.lessons.length % TOPICS.length];
- const known = Object.values(S.words).slice(-20).map(w => w.en).join(", ") || "none";
- const prompt = `Create ONE short lesson for a Bangladeshi beginner learning English. Topic: ${topic}. Words the student already knows (do not repeat): ${known}.
-Return ONLY valid JSON, no other text:
-{"title":"English title","intro_bn":"1-2 simple Bengali sentences about the lesson","words":[{"en":"word","bn":"বাংলা অর্থ","pron_bn":"বাংলা উচ্চারণ","example":"short English sentence"}],"grammar_bn":"one simple Bengali grammar tip","practice":["short English sentence","short English sentence","short English sentence"]}
-Give exactly 5 words.`;
- try{
-  const text = await callAI([{role:"system", content:"You are a careful English teacher. Output only JSON when asked."},{role:"user", content:prompt}], 1000);
-  const L = extractJSON(text);
-  if(!L || !Array.isArray(L.words) || !L.words.length){
-   lessonShown = true;
-   $("lessonBody").textContent = text;
-  } else {
-   S.lastLesson = L;
-   S.lessons.push({date:today(), title:String(L.title||topic)});
-   if(S.lessons.length > 100) S.lessons.shift();
-   L.words.forEach(w => { if(w) addWord(w.en, w.bn); });
-   bump("lessons"); save();
-   renderLesson(L);
-  }
- }catch(e){
-  lessonShown = true;
-  $("lessonBody").textContent = friendlyError(e);
- }finally{
-  busy = false; $("newLesson").disabled = false;
- }
+ if(!d) back();
 };
 
-/* ---------------- Quiz ---------------- */
-let Q = {list:[], i:0, score:0};
-function normQ(x){
- if(!x || typeof x.q !== "string" || !Array.isArray(x.options) || x.options.length !== 4) return null;
- const a = Number(x.answer);
- if(!Number.isInteger(a) || a < 0 || a > 3) return null;
- const opts = x.options.map(String);
- if(new Set(opts).size !== 4) return null;
- const correct = opts[a];
- const sh = shuffle(opts);
- return {q:x.q, options:sh, answer:sh.indexOf(correct), explain:String(x.explain_bn||"")};
-}
-function showQ(){
- const box = $("quizBody");
- box.textContent = "";
- if(Q.i >= Q.list.length){
-  S.quiz.total += Q.list.length;
-  S.quiz.correct += Q.score;
-  S.quiz.history.push({date:today(), score:Q.score, n:Q.list.length});
-  if(S.quiz.history.length > 30) S.quiz.history.shift();
-  bump("quizzes"); save();
-  box.append(el("h3", "", "ফলাফল: " + Q.score + " / " + Q.list.length));
-  if(Q.score === Q.list.length) confetti();
-  box.append(el("p", "", Q.score === Q.list.length ? "🎉 মাশাআল্লাহ! সব ঠিক!" : "ভালো চেষ্টা! ভুলগুলো আবার দেখে নতুন কুইজ দাও।"));
-  return;
- }
- const q = Q.list[Q.i];
- box.append(el("div", "sub", "প্রশ্ন " + (Q.i+1) + " / " + Q.list.length));
- box.append(el("h3", "", q.q));
- const fb = el("div", "hidden");
- const next = el("button", "hidden", Q.i+1 === Q.list.length ? "ফলাফল দেখো" : "পরের প্রশ্ন");
- next.onclick = () => { Q.i++; showQ(); };
- const btns = [];
- q.options.forEach((o, idx) => {
-  const b = el("button", "opt", o);
-  btns.push(b);
-  b.onclick = () => {
-   if(q.done) return;
-   q.done = true;
-   btns[q.answer].classList.add("ok");
-   if(idx === q.answer){ Q.score++; fb.textContent = "✅ ঠিক! মাশাআল্লাহ! " + q.explain; confetti(); }
-   else {
-    b.classList.add("bad");
-    fb.textContent = "❌ ভুল। " + q.explain;
-    S.quiz.missed.push(q.q.slice(0,120));
-    if(S.quiz.missed.length > 10) S.quiz.missed.shift();
-   }
-   fb.className = "box";
-   next.className = "";
-  };
-  box.append(b);
- });
- box.append(fb, next);
-}
-$("newQuiz").onclick = async () => {
- if(busy) return;
- busy = true; $("newQuiz").disabled = true;
- $("quizBody").textContent = "কুইজ তৈরি হচ্ছে...";
- const known = Object.values(S.words).slice(-15).map(w => w.en).join(", ");
- const mist = S.mistakes.slice(-4).map(m => '"'+m.wrong+'" -> "'+m.right+'"').join("; ");
- const focus = (known ? "words: " + known + ". " : "") + (mist ? "mistakes: " + mist + ". " : "") + (!known && !mist ? "basic greetings, verbs and simple grammar. " : "");
- const prompt = `Make 5 multiple-choice questions for a Bangladeshi beginner learning English. Focus on: ${focus}
-Return ONLY valid JSON, no other text:
-{"questions":[{"q":"simple English question (a short Bengali hint is allowed)","options":["A","B","C","D"],"answer":0,"explain_bn":"short Bengali explanation"}]}
-"answer" is the 0-based index of the one correct option. Exactly 4 different options per question.`;
- try{
-  const text = await callAI([{role:"system", content:"You are a careful English teacher. Output only JSON when asked."},{role:"user", content:prompt}], 1100);
-  const data = extractJSON(text);
-  const list = data && Array.isArray(data.questions) ? data.questions.map(normQ).filter(Boolean) : [];
-  if(!list.length){
-   $("quizBody").textContent = "কুইজ তৈরি করা যায়নি (AI সঠিক ফরম্যাটে দেয়নি)। আবার চেষ্টা করো।";
-  } else {
-   Q = {list, i:0, score:0};
-   showQ();
-  }
- }catch(e){
-  $("quizBody").textContent = friendlyError(e);
- }finally{
-  busy = false; $("newQuiz").disabled = false;
- }
-};
-
-/* ---------------- Profile ---------------- */
+/* ================= PROFILE ================= */
 function tile(icon, label, value){
- const t = el("div", "tile");
+ const t = el("div", "ptile");
  t.append(el("div", "i", icon), el("b", "", String(value)), el("span", "", label));
  return t;
 }
-function stat(label, value){
- const r = el("div", "stat");
- r.append(el("span", "", label), el("b", "", String(value)));
- return r;
+function fillVoiceSelect(){
+ const sel = $("setVoice"); if(!sel) return;
+ sel.textContent = "";
+ const o0 = el("option", "", "স্বয়ংক্রিয় (সেরা কণ্ঠ)"); o0.value = ""; sel.append(o0);
+ voices.slice().sort((a,b) => scoreVoice(b) - scoreVoice(a)).forEach(v => {
+  const o = el("option", "", v.name + " (" + v.lang + ")"); o.value = v.name; sel.append(o);
+ });
+ sel.value = S.voice || "";
 }
 function renderProfile(){
  const nm = S.name || "বন্ধু";
  $("pName").textContent = nm;
  $("pAvatar").textContent = Array.from(nm)[0].toUpperCase();
+ $("pLevel").textContent = "লেভেল " + bnNum(level()) + " • Beginner A1";
  $("setAuto").checked = !!S.autoSpeak;
+ $("setSlow").checked = !!S.slow;
+ $("setSfx").checked = !!S.sfx;
+ $("setGoal").value = String(S.goal);
+ loadVoices(); fillVoiceSelect();
  renderProgress();
 }
 function renderProgress(){
  const box = $("progressBody");
  box.textContent = "";
- const t = S.days[today()] || {msgs:0,lessons:0,quizzes:0,practice:0};
  const wordList = Object.values(S.words);
  const tiles = el("div", "tiles");
  tiles.append(
-  tile("🔥", "টানা দিন", streak()),
-  tile("📅", "মোট কত দিন শিখেছি", Object.keys(S.days).length),
-  tile("📚", "শেখা শব্দ", wordList.length),
-  tile("📘", "মোট পাঠ", S.lessons.length),
-  tile("🎯", "কুইজে গড় সঠিক", S.quiz.total ? Math.round(S.quiz.correct/S.quiz.total*100)+"%" : "—"),
-  tile("🎤", "বলায় ভালো / চেষ্টা", S.practice.good+" / "+S.practice.tries)
+  tile("🔥", "টানা দিন", bnNum(streak())),
+  tile("⭐", "মোট XP", bnNum(S.xp)),
+  tile("📅", "মোট কত দিন শিখেছি", bnNum(Object.keys(S.days).length)),
+  tile("📚", "শেখা শব্দ ও বাক্য", bnNum(wordList.length)),
+  tile("📘", "শেষ করা পাঠ", bnNum(S.lessons.length)),
+  tile("🎯", "কুইজে গড় সঠিক", S.quiz.total ? bnNum(Math.round(S.quiz.correct/S.quiz.total*100))+"%" : "—")
  );
  box.append(tiles);
- const today1 = el("div", "box");
- today1.append(stat("আজ: প্রশ্ন / পাঠ / কুইজ / বলা", t.msgs+" / "+t.lessons+" / "+t.quizzes+" / "+t.practice));
- box.append(today1);
+
+ // last 7 days XP
+ const wk = el("div", "box");
+ wk.append(el("b", "", "গত ৭ দিনের XP"));
+ const bars = el("div", "week");
+ const days = [];
+ for(let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+ const vals = days.map(d => { const r = S.days[d.toLocaleDateString("en-CA")]; return r ? (r.xp || 0) : 0; });
+ const mx = Math.max(10, ...vals);
+ days.forEach((d, i) => {
+  const c = el("div", "d");
+  const bar = el("i", vals[i] ? "" : "zero"); bar.style.height = Math.max(4, Math.round(vals[i] / mx * 64)) + "px";
+  let lab = ""; try{ lab = d.toLocaleDateString("bn-BD", {weekday:"short"}); }catch(e){ lab = String(d.getDate()); }
+  c.append(bar, el("span", "", lab));
+  bars.append(c);
+ });
+ wk.append(bars); box.append(wk);
 
  if(S.lessons.length){
   const s = el("div", "box");
@@ -1023,26 +1604,21 @@ function renderProgress(){
  if(wordList.length){
   const s = el("div", "box");
   s.append(el("b", "", "সাম্প্রতিক নতুন শব্দ"));
-  wordList.slice(-15).reverse().forEach(w => s.append(el("div", "sub", w.en + (w.bn ? " — " + w.bn : ""))));
+  wordList.slice(-12).reverse().forEach(w => s.append(el("div", "sub", w.en + (w.bn ? " — " + w.bn : ""))));
   box.append(s);
  }
  if(S.mistakes.length){
   const s = el("div", "box");
   s.append(el("b", "", "সাম্প্রতিক ভুল"));
-  S.mistakes.slice(-8).reverse().forEach(m => {
-   s.append(el("div", "sub", "❌ " + m.wrong + "  →  ✅ " + m.right + (m.note ? "  (" + m.note + ")" : "")));
-  });
+  S.mistakes.slice(-6).reverse().forEach(m => s.append(el("div", "sub", "❌ " + m.wrong + "  →  ✅ " + m.right)));
   box.append(s);
  }
  const weak = Object.entries(S.practice.weak).sort((a,b) => b[1]-a[1]).slice(0,8);
  if(weak.length){
   const s = el("div", "box");
-  s.append(el("b", "", "যে শব্দগুলো বলায় বারবার মেলেনি"));
-  s.append(el("div", "sub", weak.map(([w,c]) => w + " (" + c + ")").join(", ")));
+  s.append(el("b", "", "বলায় যেগুলো বারবার মেলেনি"));
+  s.append(el("div", "sub", weak.map(([w,c]) => w + " (" + bnNum(c) + ")").join(", ")));
   box.append(s);
- }
- if(!S.msgs && !S.lessons.length && !S.quiz.total && !S.practice.tries){
-  box.append(el("p", "sub", "এখনও কিছু শেখা হয়নি। চ্যাট, পাঠ বা কুইজ দিয়ে শুরু করো!"));
  }
 }
 $("editName").onclick = () => {
@@ -1053,25 +1629,27 @@ $("editName").onclick = () => {
 function saveName(){
  const n = $("setName").value.trim().slice(0,30);
  if(!n){ $("setName").focus(); return; }
- S.name = n;
- save();
+ S.name = n; save();
  $("nameEdit").classList.add("hidden");
  renderProfile();
 }
 $("saveName").onclick = saveName;
 $("setName").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) saveName(); });
 $("setAuto").onchange = () => { S.autoSpeak = $("setAuto").checked; save(); };
+$("setSlow").onchange = () => { S.slow = $("setSlow").checked; save(); syncSlow(); };
+$("setSfx").onchange = () => { S.sfx = $("setSfx").checked; save(); };
+$("setGoal").onchange = () => { S.goal = Number($("setGoal").value) || 20; save(); };
+$("setVoice").onchange = () => { S.voice = $("setVoice").value; save(); };
+$("voiceTest").onclick = () => speak("Assalamu alaikum. I am your English teacher. Let's learn together.");
 
 $("testConn").onclick = async () => {
  const out = $("testResult");
- out.style.display = "block";
+ out.classList.remove("hidden");
  out.textContent = "পরীক্ষা চলছে...";
  try{
   const r = await callAI([{role:"user", content:"Reply with exactly one word: OK"}], 20);
   out.textContent = "✅ সংযোগ ঠিক আছে। AI উত্তর দিয়েছে: " + r.slice(0,60);
- }catch(e){
-  out.textContent = "❌ " + friendlyError(e);
- }
+ }catch(e){ out.textContent = "❌ " + friendlyError(e); }
 };
 $("exportBtn").onclick = () => {
  const blob = new Blob([JSON.stringify(S, null, 1)], {type:"application/json"});
@@ -1088,45 +1666,40 @@ $("importFile").onchange = async e => {
  try{
   const data = JSON.parse(await f.text());
   if(!confirm("বর্তমান অগ্রগতির বদলে Backup-এর তথ্য বসানো হবে। চালিয়ে যাবে?")) return;
-  S = normalize(data);
-  S.onboarded = true;
+  S = normalize(data); S.onboarded = true;
   if(!S.name) S.name = "বন্ধু";
-  save(); renderProfile();
+  save(); renderProfile(); syncSlow();
  }catch(err){ alert("ফাইলটি পড়া যায়নি।"); }
  e.target.value = "";
 };
 $("resetBtn").onclick = () => {
  if(!confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")) return;
- const keepName = S.name;
- S = defaults(); S.name = keepName; S.onboarded = true;
- save(); lessonShown = false;
- $("lessonBody").textContent = "এখনও কোনো পাঠ নেই। উপরের বোতাম চাপো।";
- renderProfile();
+ const keep = {name:S.name, voice:S.voice, slow:S.slow, sfx:S.sfx, goal:S.goal};
+ S = defaults(); Object.assign(S, keep); S.onboarded = true;
+ save(); renderProfile();
 };
 
-/* ---------------- first start: ask the name once ---------------- */
+/* ================= start ================= */
 function finishWelcome(){
  const n = $("welName").value.trim();
  if(!n){ $("welName").focus(); return; }
- S.name = n.slice(0, 30);
- S.onboarded = true;
+ S.name = n.slice(0, 30); S.onboarded = true;
  save();
  $("welcome").style.display = "none";
- greet();
- speakEnglish("Assalamu alaikum, " + S.name + ". Bismillah. Let's learn English together.");
- input.focus();
+ greet(); renderHome();
+ speak("Assalamu alaikum, " + S.name + ". Bismillah. Let's learn English together.");
 }
 $("welGo").onclick = finishWelcome;
 $("welName").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) finishWelcome(); });
 
-/* ---------------- start ---------------- */
-if(!S.onboarded){
- $("welcome").style.display = "flex";
- greet();
-}else{
- greet();
-}
+mountMascots();
+renderQuick();
+greet();
+setStatus(HINT);
+syncSlow();
+renderHome();
 updateChips();
+if(!S.onboarded) $("welcome").style.display = "flex";
 })();
 </script>
 </body>
