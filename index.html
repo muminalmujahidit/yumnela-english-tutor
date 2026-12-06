@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My English Tutor</title>
+<title>Yumnela English Tutor</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -17,11 +16,22 @@ header{
 }
 header h2{margin:0 0 6px}
 header p{margin:0;color:#cbd5e1}
+nav{
+ display:flex;gap:6px;overflow-x:auto;padding:8px 10px;
+ background:#0f2040;
+}
+nav button{
+ flex:1 0 auto;background:#1d3566;color:#dbe5f7;
+ padding:10px 12px;font-size:14px;white-space:nowrap
+}
+nav button.on{background:#2459d3;color:white}
 main{max-width:650px;margin:20px auto;padding:12px}
 .card{
  background:white;border-radius:18px;padding:18px;
  box-shadow:0 5px 22px #15294a12;
 }
+.tab{display:none}
+.tab.active{display:block}
 #chat{
  height:390px;overflow:auto;padding:8px;
 }
@@ -30,10 +40,10 @@ main{max-width:650px;margin:20px auto;padding:12px}
 .user{background:#e5efff;margin-left:35px}
 .ai{background:#f0f3f8;margin-right:25px}
 .controls{display:flex;gap:8px;margin-top:12px}
-input{
+input[type=text],input[type=url]{
  flex:1;min-width:0;padding:14px;
  border:1px solid #d5dce8;border-radius:12px;
- font-size:16px
+ font-size:16px;width:100%
 }
 button{
  border:0;border-radius:12px;padding:13px 16px;
@@ -47,18 +57,51 @@ button:disabled{opacity:.5}
 }
 .small{background:#e9eef8;color:#20304b}
 .status{text-align:center;color:#64748b;font-size:13px;margin:12px}
+.mini{padding:4px 10px;font-size:14px;background:#e9eef8;color:#20304b;margin-top:6px}
+.notice{background:#fff4d6;border:1px solid #f0d58a;border-radius:12px;padding:12px;margin-bottom:10px;line-height:1.6;display:none}
+.box{background:#f7f9fd;border-radius:12px;padding:12px;margin:10px 0;line-height:1.6}
+.sub{color:#5b6b86;font-size:14px}
+.word{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3e8f2}
+.opt{display:block;width:100%;text-align:left;background:#eef2fa;color:#182238;margin:8px 0;font-weight:normal}
+.opt.ok{background:#cfeedd}
+.opt.bad{background:#ffd5d5}
+.w-ok{color:#0b7a4b;font-weight:bold}
+.w-bad{color:#c0392b;font-weight:bold;text-decoration:underline}
+.big{font-size:22px;line-height:1.5;margin:6px 0}
+h3{margin:6px 0}
+label{display:block;margin:12px 0 6px;font-weight:bold;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e3e8f2}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<h2>My English Tutor</h2>
+<h2>Yumnela English Tutor</h2>
 <p>Your Personal AI English Teacher</p>
 </header>
 
+<nav id="nav">
+ <button data-tab="chat" class="on">💬 Chat</button>
+ <button data-tab="speak">🎤 Speak</button>
+ <button data-tab="lesson">📘 Lesson</button>
+ <button data-tab="quiz">📝 Quiz</button>
+ <button data-tab="progress">📊 Progress</button>
+ <button data-tab="settings">⚙ Settings</button>
+</nav>
+
 <main>
 <div class="card">
- <div id="chat">
-  <div class="msg ai">
+
+ <!-- ============ CHAT ============ -->
+ <section class="tab active" id="tab-chat">
+  <div class="notice" id="notice">
+   প্রথমে <b>⚙ Settings</b>-এ তোমার Worker-এর URL বসাতে হবে, তারপর AI কাজ করবে।
+   <div class="row"><button id="goSettings" class="small">⚙ Settings খোলো</button></div>
+  </div>
+
+  <div id="chat">
+   <div class="msg ai">
 Hello! I am your personal English teacher.
 
 You can speak English or type your questions.
@@ -66,235 +109,786 @@ You can speak English or type your questions.
 Let's learn English together!
 
 বাংলা: চলো, আমরা একসঙ্গে ইংলিশ শিখি।
+   </div>
   </div>
- </div>
+
+  <div class="controls">
+   <input type="text" id="message" placeholder="Type your English question...">
+   <button id="send">Send</button>
+  </div>
+
+  <button class="voice" id="mic">🎙 Start Speaking</button>
+  <div class="controls">
+   <button class="small" id="stop" style="flex:1">Stop Voice</button>
+   <button class="small" id="clear" style="flex:1">Clear Chat</button>
+  </div>
+ </section>
+
+ <!-- ============ SPEAK PRACTICE ============ -->
+ <section class="tab" id="tab-speak">
+  <h3>🎤 শুনে বলো (Speaking Practice)</h3>
+  <p class="sub">বাক্যটি শোনো, তারপর নিজে বলো। Browser তোমার কথা লিখে নেবে, আর আমরা সেটা মূল বাক্যের সঙ্গে মেলাব।</p>
+  <div class="box">
+   <div class="big" id="spTarget"></div>
+   <div class="sub" id="spBn"></div>
+  </div>
+  <div class="row">
+   <button id="spListen" class="small">🔊 শোনো</button>
+   <button id="spSpeak">🎙 বলো</button>
+   <button id="spNext" class="small">⏭ পরের বাক্য</button>
+  </div>
+  <div class="box hidden" id="spResult"></div>
+  <p class="sub">⚠ এটা শুধু "Browser যা শুনেছে" তার সঙ্গে মিলানো। এটা আসল উচ্চারণ-মূল্যায়ন নয়। উচ্চারণ কেমন হলো, নিশ্চিত হতে একজন মানুষ শিক্ষকের সঙ্গে যাচাই করা ভালো।</p>
+ </section>
+
+ <!-- ============ LESSON ============ -->
+ <section class="tab" id="tab-lesson">
+  <h3>📘 আজকের Lesson</h3>
+  <div class="row"><button id="newLesson">📘 নতুন Lesson তৈরি করো</button></div>
+  <div id="lessonBody" class="box">এখনও কোনো Lesson নেই। উপরের বোতাম চাপো।</div>
+ </section>
+
+ <!-- ============ QUIZ ============ -->
+ <section class="tab" id="tab-quiz">
+  <h3>📝 Quiz</h3>
+  <div class="row"><button id="newQuiz">📝 নতুন Quiz (৫টি প্রশ্ন)</button></div>
+  <div id="quizBody" class="box">বোতাম চাপলে আমার শেখা শব্দ ও ভুলের ওপর ভিত্তি করে প্রশ্ন আসবে।</div>
+  <p class="sub">প্রশ্ন AI তৈরি করে। কোনো উত্তর ভুল মনে হলে Chat-এ জিজ্ঞেস করো।</p>
+ </section>
+
+ <!-- ============ PROGRESS ============ -->
+ <section class="tab" id="tab-progress">
+  <h3>📊 আমার অগ্রগতি</h3>
+  <div id="progressBody"></div>
+ </section>
+
+ <!-- ============ SETTINGS ============ -->
+ <section class="tab" id="tab-settings">
+  <h3>⚙ Settings</h3>
+  <label for="setUrl">Worker URL (https://… দিয়ে শুরু)</label>
+  <input type="url" id="setUrl" placeholder="https://yumnela-english-tutor.<তোমার-নাম>.workers.dev">
+  <label for="setName">তোমার নাম</label>
+  <input type="text" id="setName" placeholder="Mumin">
+  <label><input type="checkbox" id="setAuto"> সব উত্তর নিজে থেকে পড়ে শোনাও (Voice-এ প্রশ্ন করলে সবসময় শোনাবে)</label>
+  <div class="row">
+   <button id="saveSettings">💾 Save</button>
+   <button id="testConn" class="small">🔌 Connection পরীক্ষা</button>
+  </div>
+  <div class="box" id="testResult" style="display:none"></div>
+  <hr>
+  <div class="row">
+   <button id="exportBtn" class="small">⬇ Progress Backup</button>
+   <button id="importBtn" class="small">⬆ Backup ফেরত আনো</button>
+   <button id="resetBtn" class="small">🗑 সব মুছো</button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+  <p class="sub">তোমার অগ্রগতি শুধু এই ফোনের Browser-এ জমা থাকে। Browser-এর ডেটা মুছলে হারিয়ে যাবে, তাই মাঝে মাঝে Backup নাও।</p>
+ </section>
 
  <div class="status" id="status">Ready to learn</div>
-
- <div class="controls">
-  <input id="message" placeholder="Type your English question...">
-  <button id="send">Send</button>
- </div>
-
- <button class="voice" id="mic">🎙 Start Speaking</button>
- <div class="controls">
-  <button class="small" id="stop" style="flex:1">Stop Voice</button>
-  <button class="small" id="clear" style="flex:1">Clear Chat</button>
- </div>
 </div>
 </main>
 
 <script>
-const AI_URL =
-"https://mumin-ai-groq.muminalmujahid21.workers.dev/";
+(() => {
+"use strict";
 
-const SYSTEM = `
-You are my personal English teacher.
+const $ = id => document.getElementById(id);
+const STORE_KEY = "yumnela_tutor_v1";
 
-The student is a beginner from Bangladesh.
-His name is Mumin.
+/* ---------------- state / storage ---------------- */
+function defaults(){
+ return {
+  url:"", name:"Mumin", autoSpeak:false, msgs:0,
+  days:{}, words:{}, mistakes:[], lessons:[], lastLesson:null,
+  quiz:{total:0,correct:0,history:[],missed:[]},
+  practice:{tries:0,good:0,weak:{}}
+ };
+}
+function normalize(o){
+ const d = defaults();
+ o = (o && typeof o === "object") ? o : {};
+ const out = Object.assign(d, o);
+ out.quiz = Object.assign(defaults().quiz, o.quiz || {});
+ out.practice = Object.assign(defaults().practice, o.practice || {});
+ if(!out.days || typeof out.days !== "object") out.days = {};
+ if(!out.words || typeof out.words !== "object") out.words = {};
+ if(!Array.isArray(out.mistakes)) out.mistakes = [];
+ if(!Array.isArray(out.lessons)) out.lessons = [];
+ return out;
+}
+let S;
+try { S = normalize(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); }
+catch(e){ S = defaults(); }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
 
-Teach using simple English and Bengali explanations.
+function today(){ return new Date().toLocaleDateString("en-CA"); }
+function bump(field){
+ const t = today();
+ if(!S.days[t]) S.days[t] = {msgs:0,lessons:0,quizzes:0,practice:0};
+ S.days[t][field] = (S.days[t][field] || 0) + 1;
+}
+function addWord(en, bn){
+ if(typeof en !== "string") return;
+ const key = en.trim().toLowerCase();
+ if(!key || key.length > 40) return;
+ const prev = S.words[key];
+ S.words[key] = {en:en.trim(), bn:String(bn||"").slice(0,80), n:(prev?prev.n:0)+1, added:prev?prev.added:today()};
+ const keys = Object.keys(S.words);
+ if(keys.length > 500) delete S.words[keys[0]];
+}
+function addMistake(wrong, right, note){
+ if(typeof wrong !== "string" || typeof right !== "string") return;
+ wrong = wrong.trim().slice(0,160); right = right.trim().slice(0,160);
+ if(!wrong || !right || wrong.toLowerCase() === right.toLowerCase()) return;
+ if(S.mistakes.some(m => m.wrong === wrong && m.right === right)) return;
+ S.mistakes.push({wrong, right, note:String(note||"").slice(0,200), date:today()});
+ if(S.mistakes.length > 60) S.mistakes.shift();
+}
 
-RULES:
-1. Correct spelling, grammar and sentence structure.
-2. When the student asks pronunciation, show:
-   Word, easy Bengali pronunciation, IPA if possible,
-   and Bengali meaning.
-3. When the student speaks English, evaluate the
-   recognized sentence and explain mistakes.
-4. If a sentence is correct, encourage him.
-5. If incorrect, show the corrected sentence and
-   explain the mistake in simple Bengali.
-6. Translate Bengali sentences into natural English.
-7. Give examples when useful.
-8. Keep answers short and easy.
-9. Never say pronunciation is correct just because
-   spelling is correct. Explain when audio assessment
-   is unavailable.
-10. Speak naturally and encourage conversation.
-`;
+/* ---------------- small helpers ---------------- */
+function el(tag, cls, text){
+ const e = document.createElement(tag);
+ if(cls) e.className = cls;
+ if(text != null && text !== "") e.textContent = text;
+ return e;
+}
+const statusEl = $("status");
+function setStatus(t){ statusEl.textContent = t; }
+function shuffle(a){
+ a = a.slice();
+ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+ return a;
+}
+function extractJSON(t){
+ if(!t) return null;
+ const s = t.replace(/```json|```/gi,"");
+ const a = s.indexOf("{"), b = s.lastIndexOf("}");
+ if(a < 0 || b <= a) return null;
+ try { return JSON.parse(s.slice(a, b+1)); } catch(e){ return null; }
+}
 
-const chat = document.getElementById("chat");
-const input = document.getElementById("message");
-const status = document.getElementById("status");
+/* ---------------- tabs ---------------- */
+function showTab(name){
+ document.querySelectorAll(".tab").forEach(s => s.classList.toggle("active", s.id === "tab-"+name));
+ document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+ if(name === "progress") renderProgress();
+ if(name === "speak") renderSpeak();
+ if(name === "lesson" && S.lastLesson && !lessonShown) { renderLesson(S.lastLesson); }
+ if(name === "settings") fillSettings();
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("goSettings").onclick = () => showTab("settings");
+function refreshNotice(){ $("notice").style.display = S.url ? "none" : "block"; }
 
+/* ---------------- speech output (TTS) ---------------- */
+function pickVoice(){
+ try{
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+ }catch(e){ return null; }
+}
+function speakEnglish(text){
+ if(!("speechSynthesis" in window)) return;
+ let clean = String(text||"")
+  .replace(/#LOG[\s\S]*$/, " ")
+  .replace(/[ঀ-৿]+/g, " ")
+  .replace(/[*#`_~>|]/g, " ")
+  .replace(/\p{Extended_Pictographic}/gu, " ")
+  .replace(/\s+/g, " ").trim();
+ if(!/[A-Za-z]/.test(clean)) return;
+ speechSynthesis.cancel();
+ const parts = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+ const voice = pickVoice();
+ parts.forEach(p => {
+  p = p.trim(); if(!p) return;
+  const u = new SpeechSynthesisUtterance(p);
+  u.lang = "en-US"; u.rate = 0.85;
+  if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+ });
+}
+
+/* ---------------- speech input (STT) ---------------- */
+let rec = null;
+function stopListening(){ try{ if(rec) rec.stop(); }catch(e){} }
+function sttError(code){
+ const map = {
+  "not-allowed":"মাইক্রোফোনের অনুমতি দেওয়া হয়নি। Browser-এর Site settings-এ Microphone চালু করো।",
+  "service-not-allowed":"মাইক্রোফোনের অনুমতি দেওয়া হয়নি।",
+  "no-speech":"কোনো কথা শোনা যায়নি। আবার চেষ্টা করো।",
+  "audio-capture":"মাইক্রোফোন পাওয়া যায়নি।",
+  "network":"Speech Recognition-এর জন্য ইন্টারনেট লাগে। সংযোগ দেখো।",
+  "aborted":"থামানো হয়েছে।"
+ };
+ return map[code] || ("Microphone: " + code);
+}
+function listen(cb){
+ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!SR){ alert("Speech recognition is not supported. Please use Chrome."); return; }
+ if(location.protocol === "file:"){
+  setStatus("মাইক্রোফোনের জন্য ফাইলটি https:// ঠিকানা থেকে খুলতে হবে (file:// নয়)।");
+ }
+ stopListening();
+ try{ speechSynthesis.cancel(); }catch(e){}
+ const r = new SR();
+ rec = r;
+ r.lang = "en-US"; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+ r.onstart = () => cb.start && cb.start();
+ r.onresult = e => {
+  const best = e.results[0][0];
+  cb.result(best.transcript, best.confidence);
+ };
+ r.onerror = e => { setStatus(sttError(e.error)); };
+ r.onend = () => { if(rec === r) rec = null; cb.end && cb.end(); };
+ try{ r.start(); }catch(e){ setStatus(sttError(e.message)); cb.end && cb.end(); }
+}
+
+/* ---------------- AI call (through our Worker) ---------------- */
+function aiError(kind, msg){ const e = new Error(msg); e.kind = kind; return e; }
+async function callAI(messages, maxTokens){
+ if(!S.url) throw aiError("nourl", "Worker URL সেট করা নেই।");
+ const ctrl = new AbortController();
+ const timer = setTimeout(() => ctrl.abort(), 45000);
+ let res;
+ try{
+  res = await fetch(S.url, {
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages, max_tokens:maxTokens || 600}),
+   signal:ctrl.signal
+  });
+ }catch(err){
+  throw aiError("network", err.name === "AbortError" ? "timeout" : "network");
+ }finally{ clearTimeout(timer); }
+ const raw = await res.text();
+ let data = null;
+ try{ data = JSON.parse(raw); }catch(e){}
+ if(!res.ok){
+  const kind = (data && data.code) || (res.status === 429 ? "quota" : "http");
+  throw aiError(kind, (data && data.error) || ("HTTP " + res.status + " " + raw.slice(0,120)));
+ }
+ const text = data && typeof data.response === "string" ? data.response.trim() : "";
+ if(!text) throw aiError("format", raw.slice(0,160));
+ return text;
+}
+function friendlyError(e){
+ switch(e.kind){
+  case "nourl": return "প্রথমে ⚙ Settings-এ Worker URL বসাও।";
+  case "network": return e.message === "timeout"
+   ? "AI উত্তর দিতে অনেক দেরি করছে (৪৫ সেকেন্ড)। একটু পরে আবার চেষ্টা করো।"
+   : "AI Worker-এ পৌঁছানো যায়নি।\nসম্ভাব্য কারণ: URL ভুল, Worker Deploy হয়নি, ইন্টারনেট নেই, অথবা CORS ব্লক।\n⚙ Settings → 'Connection পরীক্ষা' চাপো।";
+  case "quota": return "আজকের ফ্রি AI সীমা শেষ হয়ে গেছে। সীমা প্রতিদিন সকাল ৬টায় (বাংলাদেশ সময়) নতুন হয়। কাল আবার চেষ্টা করো।";
+  case "nobinding": return "Worker-এ Workers AI binding (নাম: AI) যোগ করা হয়নি। Settings → Bindings থেকে যোগ করো।";
+  case "ai_error": return "AI মডেল এই মুহূর্তে উত্তর দিতে পারছে না। একটু পরে আবার চেষ্টা করো।\n(" + e.message.slice(0,200) + ")";
+  case "format": return "AI-এর উত্তর বোঝা যায়নি: " + e.message;
+  default: return "সমস্যা: " + e.message;
+ }
+}
+
+/* ---------------- Chat ---------------- */
+const chat = $("chat");
+const input = $("message");
 let history = [];
-let recognition = null;
-let speaking = false;
+let busy = false;
 let voiceInput = false;
 
-function addMessage(text, type) {
- const div = document.createElement("div");
- div.className = "msg " + type;
- div.textContent = text;
+function memorySummary(){
+ const words = Object.values(S.words).slice(-12).map(w => w.en).join(", ") || "none yet";
+ const mist = S.mistakes.slice(-4).map(m => '"'+m.wrong+'" -> "'+m.right+'"').join("; ") || "none yet";
+ return {words, mist};
+}
+function systemPrompt(){
+ const m = memorySummary();
+ return `You are a kind, patient personal English teacher for ${S.name || "the student"}, a beginner from Bangladesh. Use very simple English plus short Bengali explanations. Be friendly like a friend; never scold.
+Rules:
+1. Check spelling, grammar and naturalness of the student's English. If correct, praise briefly. If wrong, show the corrected sentence and explain the mistake in simple Bengali.
+2. For pronunciation questions show: Word, easy Bengali pronunciation, IPA only if you are sure, Bengali meaning, one example.
+3. Translate Bengali sentences into natural English and give the Bengali meaning.
+4. A message starting with "(Spoken)" came from speech-to-text, so you only see text. Never claim the pronunciation was good or bad because of spelling; say that audio checking is not available.
+5. Keep answers short. Teach one thing at a time and end with one small question or task.
+6. Student memory - recent words: ${m.words}. Recent mistakes: ${m.mist}. Revise them naturally when relevant.
+7. Only if the student made a mistake or learned new words, add as the very last line exactly: #LOG {"fix":[["wrong","right","Bengali note"]],"words":[["word","বাংলা অর্থ"]]} (max 3 items each, valid JSON, never mention this line).`;
+}
+function parseLog(text){
+ const i = text.lastIndexOf("#LOG");
+ if(i < 0) return {clean:text.trim(), log:null};
+ const clean = text.slice(0, i).trim();
+ let log = null;
+ try{
+  const j = text.slice(i+4);
+  log = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}")+1));
+ }catch(e){}
+ return {clean, log};
+}
+function applyLog(log){
+ if(!log) return;
+ if(Array.isArray(log.fix)) log.fix.slice(0,3).forEach(f => { if(Array.isArray(f)) addMistake(f[0], f[1], f[2]); });
+ if(Array.isArray(log.words)) log.words.slice(0,3).forEach(w => { if(Array.isArray(w)) addWord(w[0], w[1]); });
+}
+function addMessage(text, type, speakBtn){
+ const div = el("div", "msg " + type);
+ div.append(document.createTextNode(text));
+ if(speakBtn){
+  const b = el("button", "mini", "🔊");
+  b.onclick = () => speakEnglish(text);
+  div.append(document.createElement("br"), b);
+ }
  chat.appendChild(div);
  chat.scrollTop = chat.scrollHeight;
  return div;
 }
 
-function speak(text) {
- if (!("speechSynthesis" in window)) return;
- speechSynthesis.cancel();
-
- const clean = text.replace(/[*#`]/g, "");
- const utterance = new SpeechSynthesisUtterance(clean);
- utterance.lang = "en-US";
- utterance.rate = 0.85;
- speechSynthesis.speak(utterance);
-}
-
-async function askAI(text) {
- if (!text.trim()) return;
-
- addMessage(text, "user");
- input.value = "";
- status.textContent = "AI is thinking...";
- document.getElementById("send").disabled = true;
-
- history.push({role:"user",content:text});
+async function askAI(text){
+ text = (text||"").trim();
+ if(!text || busy) return;
  const wasVoice = voiceInput;
  voiceInput = false;
+ busy = true;
+ addMessage(text, "user");
+ input.value = "";
+ setStatus("AI is thinking...");
+ $("send").disabled = true;
 
- try {
-  let response;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
-  try {
-   response = await fetch(AI_URL, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    signal: ctrl.signal,
-    body:JSON.stringify({
-     message:text,
-     messages:[
-      {role:"system",content:SYSTEM},
-      ...history.slice(-12)
-     ]
-    })
-   });
-  } catch (netErr) {
-   // fetch itself failed: server unreachable, DNS, timeout, or the
-   // browser blocked it (CORS / preflight / file:// origin)
-   history.pop();
-   const e = new Error(
-    netErr.name === "AbortError"
-     ? "Server took too long (30s timeout)."
-     : "Browser could not reach the AI server (network / CORS / preflight blocked)."
-   );
-   e.network = true;
-   throw e;
-  } finally {
-   clearTimeout(timer);
-  }
-
-  const raw = await response.text();
-  let data = null;
-  try { data = JSON.parse(raw); } catch (_) {}
-
-  if (!response.ok) {
-   history.pop();
-   const detail =
-    (data && (data.error?.message || data.error || data.message)) ||
-    raw.slice(0, 200) || "(empty body)";
-   throw new Error("AI server error " + response.status + ": " +
-    (typeof detail === "string" ? detail : JSON.stringify(detail)));
-  }
-
-  const answer = data
-   ? (data.response ||
-      data.reply ||
-      data.answer ||
-      data.text ||
-      (typeof data.message === "string" ? data.message : null) ||
-      data.choices?.[0]?.message?.content ||
-      data.result?.response)
-   : (raw.trim() || null);
-
-  if (!answer) {
-   history.pop();
-   throw new Error("AI response format not recognized. Server sent: " +
-    raw.slice(0, 200));
-  }
-
-  history.push({role:"assistant",content:answer});
-  addMessage(answer,"ai");
-  status.textContent = "Ready to learn";
-  if (wasVoice) speak(answer);
-
- } catch(error) {
-  addMessage(
-   "Connection problem: " + error.message +
-   (error.network
-    ? "\n\nসম্ভাব্য কারণ: Worker চালু নেই, Worker-এ CORS/OPTIONS হ্যান্ডলার নেই, অথবা ফাইলটি file:// থেকে খোলা হয়েছে। Browser Console (F12) দেখো।"
-    : ""),
-   "ai"
-  );
-  status.textContent = "Connection error";
- } finally {
-  document.getElementById("send").disabled = false;
+ history.push({role:"user", content: wasVoice ? "(Spoken) " + text : text});
+ try{
+  const answer = await callAI([{role:"system", content:systemPrompt()}, ...history.slice(-10)], 600);
+  const {clean, log} = parseLog(answer);
+  applyLog(log);
+  history.push({role:"assistant", content: clean || answer});
+  addMessage(clean || answer, "ai", true);
+  S.msgs++; bump("msgs"); save();
+  setStatus("Ready to learn");
+  if(wasVoice || S.autoSpeak) speakEnglish(clean || answer);
+ }catch(e){
+  history.pop();
+  addMessage(friendlyError(e), "ai");
+  setStatus(e.kind === "network" ? "Connection error" : "Error");
+ }finally{
+  busy = false;
+  $("send").disabled = false;
  }
 }
 
-document.getElementById("send").onclick =
- () => askAI(input.value);
+$("send").onclick = () => askAI(input.value);
+input.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) askAI(input.value); });
 
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter") askAI(input.value);
-});
+$("mic").onclick = () => {
+ listen({
+  start(){ setStatus("Listening... Speak in English"); $("mic").textContent = "🎙 Listening..."; },
+  result(spoken){ setStatus("You said: " + spoken); voiceInput = true; askAI(spoken); },
+  end(){ $("mic").textContent = "🎙 Start Speaking"; }
+ });
+};
+$("stop").onclick = () => {
+ stopListening();
+ try{ speechSynthesis.cancel(); }catch(e){}
+ setStatus("Voice stopped");
+};
+$("clear").onclick = () => {
+ history = [];
+ chat.textContent = "";
+ addMessage("নতুন Lesson শুরু! What do you want to learn today?", "ai");
+ setStatus("New lesson started");
+};
 
-document.getElementById("mic").onclick=()=>{
- const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+/* ---------------- Speaking practice ---------------- */
+const SENTENCES = [
+ ["Hello, how are you?","হ্যালো, তুমি কেমন আছো?"],
+ ["I am fine, thank you.","আমি ভালো আছি, ধন্যবাদ।"],
+ ["Nice to meet you.","তোমার সঙ্গে দেখা হয়ে ভালো লাগল।"],
+ ["I live in Bangladesh.","আমি বাংলাদেশে থাকি।"],
+ ["I am learning English.","আমি ইংলিশ শিখছি।"],
+ ["I want to speak English.","আমি ইংলিশ বলতে চাই।"],
+ ["What is your name?","তোমার নাম কী?"],
+ ["Where are you from?","তুমি কোথা থেকে এসেছো?"],
+ ["I like to read books.","আমি বই পড়তে ভালোবাসি।"],
+ ["Please speak slowly.","দয়া করে ধীরে বলো।"],
+ ["I will go to school today.","আমি আজ স্কুলে যাব।"],
+ ["Can you help me, please?","তুমি কি আমাকে সাহায্য করতে পারবে?"],
+ ["I do not understand.","আমি বুঝতে পারছি না।"],
+ ["Thank you very much.","অনেক ধন্যবাদ।"],
+ ["See you tomorrow.","কাল দেখা হবে।"],
+ ["This is my phone.","এটা আমার ফোন।"]
+];
+let spIdx = null;
+let spCustom = null;
+function spTarget(){
+ if(spCustom) return spCustom;
+ if(spIdx === null) spIdx = S.practice.tries % SENTENCES.length;
+ const s = SENTENCES[spIdx % SENTENCES.length];
+ return {en:s[0], bn:s[1]};
+}
+function renderSpeak(){
+ const t = spTarget();
+ $("spTarget").textContent = t.en;
+ $("spBn").textContent = t.bn || "";
+ $("spResult").classList.add("hidden");
+}
+function words(s){
+ return s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9'\s]/g," ").split(/\s+/).filter(Boolean);
+}
+function align(target, heard){
+ const n = target.length, m = heard.length;
+ const dp = Array.from({length:n+1}, () => Array(m+1).fill(0));
+ for(let i=1;i<=n;i++) for(let j=1;j<=m;j++){
+  dp[i][j] = target[i-1] === heard[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j], dp[i][j-1]);
+ }
+ const ok = Array(n).fill(false);
+ let i = n, j = m;
+ while(i>0 && j>0){
+  if(target[i-1] === heard[j-1]){ ok[i-1] = true; i--; j--; }
+  else if(dp[i-1][j] >= dp[i][j-1]) i--;
+  else j--;
+ }
+ return ok;
+}
+function showSpeakResult(heardText, confidence){
+ const t = spTarget();
+ const tw = words(t.en), hw = words(heardText);
+ const ok = align(tw, hw);
+ const hit = ok.filter(Boolean).length;
+ const pct = tw.length ? Math.round(hit / tw.length * 100) : 0;
+ const box = $("spResult");
+ box.textContent = "";
+ box.classList.remove("hidden");
 
- if(!SpeechRecognition){
-  alert("Speech recognition is not supported. Please use Chrome.");
+ const line = el("div", "big");
+ tw.forEach((w, i) => { const s = el("span", ok[i] ? "w-ok" : "w-bad", w); line.append(s, document.createTextNode(" ")); });
+ box.append(line);
+ box.append(el("div", "", "Browser শুনেছে: \"" + heardText + "\""));
+ let sum = "শব্দ মিল: " + pct + "% (" + hit + "/" + tw.length + ")";
+ if(confidence > 0) sum += " • Browser-এর নিশ্চয়তা: " + Math.round(confidence*100) + "%";
+ box.append(el("div", "sub", sum));
+
+ const missed = tw.filter((w,i) => !ok[i]);
+ if(pct >= 90) box.append(el("div", "", "👏 খুব ভালো! Browser পুরো বাক্যটি ঠিকমতো বুঝেছে।"));
+ else if(missed.length){
+  box.append(el("div", "", "আবার অভ্যাস করো: " + missed.join(", ")));
+  const b = el("button", "mini", "🔊 শব্দগুলো শোনো");
+  b.onclick = () => speakEnglish(missed.join(". "));
+  box.append(b);
+ }
+ S.practice.tries++;
+ if(pct >= 90) S.practice.good++;
+ missed.forEach(w => { S.practice.weak[w] = (S.practice.weak[w]||0) + 1; });
+ bump("practice"); save();
+}
+$("spListen").onclick = () => speakEnglish(spTarget().en);
+$("spNext").onclick = () => {
+ spCustom = null;
+ spIdx = ((spIdx === null ? S.practice.tries : spIdx) + 1) % SENTENCES.length;
+ renderSpeak();
+};
+$("spSpeak").onclick = () => {
+ listen({
+  start(){ setStatus("Listening... বাক্যটি বলো"); $("spSpeak").textContent = "🎙 Listening..."; },
+  result(spoken, conf){ setStatus("You said: " + spoken); showSpeakResult(spoken, conf); },
+  end(){ $("spSpeak").textContent = "🎙 বলো"; }
+ });
+};
+function practiceWith(sentence){
+ spCustom = {en:sentence, bn:""};
+ showTab("speak");
+}
+
+/* ---------------- Lessons ---------------- */
+const TOPICS = [
+ "Greetings and saying hello","Introducing yourself","Family members","Numbers 1 to 20",
+ "Days of the week","Colors","Common verbs (go, come, eat, drink)","Food and drink",
+ "My daily routine","Telling the time","Asking questions (what, where, who)",
+ "Present simple with I, you, we, they","Present simple with he, she, it (add s)",
+ "This, that, these, those","Prepositions: in, on, at","At the market (shopping)",
+ "Weather","My house and rooms","Can and can't","Past simple: went, ate, saw"
+];
+let lessonShown = false;
+function renderLesson(L){
+ lessonShown = true;
+ const box = $("lessonBody");
+ box.textContent = "";
+ box.append(el("h3", "", L.title || "Lesson"));
+ if(L.intro_bn) box.append(el("p", "", L.intro_bn));
+ (L.words || []).forEach(w => {
+  if(!w || !w.en) return;
+  const row = el("div", "word");
+  const left = el("div");
+  left.append(el("b", "", w.en));
+  const meta = [w.pron_bn, w.bn].filter(Boolean).join("  •  ");
+  if(meta) left.append(el("div", "sub", meta));
+  if(w.example) left.append(el("div", "sub", "e.g. " + w.example));
+  const b = el("button", "mini", "🔊");
+  b.onclick = () => speakEnglish(w.en + ". " + (w.example || ""));
+  row.append(left, b);
+  box.append(row);
+ });
+ if(L.grammar_bn){ box.append(el("h3", "", "ব্যাকরণ")); box.append(el("p", "", L.grammar_bn)); }
+ if(Array.isArray(L.practice) && L.practice.length){
+  box.append(el("h3", "", "অভ্যাস করো"));
+  L.practice.forEach(s => {
+   if(typeof s !== "string") return;
+   const row = el("div", "word");
+   row.append(el("div", "", s));
+   const act = el("div");
+   const a = el("button", "mini", "🔊"); a.onclick = () => speakEnglish(s);
+   const m = el("button", "mini", "🎙"); m.onclick = () => practiceWith(s);
+   act.append(a, document.createTextNode(" "), m);
+   row.append(act);
+   box.append(row);
+  });
+ }
+}
+$("newLesson").onclick = async () => {
+ if(busy) return;
+ busy = true; $("newLesson").disabled = true;
+ setStatus("Lesson তৈরি হচ্ছে...");
+ const topic = TOPICS[S.lessons.length % TOPICS.length];
+ const known = Object.values(S.words).slice(-20).map(w => w.en).join(", ") || "none";
+ const prompt = `Create ONE short lesson for a Bangladeshi beginner learning English. Topic: ${topic}. Words the student already knows (do not repeat): ${known}.
+Return ONLY valid JSON, no other text:
+{"title":"English title","intro_bn":"1-2 simple Bengali sentences about the lesson","words":[{"en":"word","bn":"বাংলা অর্থ","pron_bn":"বাংলা উচ্চারণ","example":"short English sentence"}],"grammar_bn":"one simple Bengali grammar tip","practice":["short English sentence","short English sentence","short English sentence"]}
+Give exactly 5 words.`;
+ try{
+  const text = await callAI([{role:"system", content:"You are a careful English teacher. Output only JSON when asked."},{role:"user", content:prompt}], 1000);
+  const L = extractJSON(text);
+  if(!L || !Array.isArray(L.words) || !L.words.length){
+   lessonShown = true;
+   $("lessonBody").textContent = text;
+   setStatus("Lesson তৈরি হয়েছে (সাধারণ লেখা আকারে)");
+  } else {
+   S.lastLesson = L;
+   S.lessons.push({date:today(), title:String(L.title||topic)});
+   if(S.lessons.length > 100) S.lessons.shift();
+   L.words.forEach(w => { if(w) addWord(w.en, w.bn); });
+   bump("lessons"); save();
+   renderLesson(L);
+   setStatus("Lesson তৈরি হয়েছে");
+  }
+ }catch(e){
+  lessonShown = true;
+  $("lessonBody").textContent = friendlyError(e);
+  setStatus("Error");
+ }finally{
+  busy = false; $("newLesson").disabled = false;
+ }
+};
+
+/* ---------------- Quiz ---------------- */
+let Q = {list:[], i:0, score:0};
+function normQ(x){
+ if(!x || typeof x.q !== "string" || !Array.isArray(x.options) || x.options.length !== 4) return null;
+ const a = Number(x.answer);
+ if(!Number.isInteger(a) || a < 0 || a > 3) return null;
+ const opts = x.options.map(String);
+ if(new Set(opts).size !== 4) return null;
+ const correct = opts[a];
+ const sh = shuffle(opts);
+ return {q:x.q, options:sh, answer:sh.indexOf(correct), explain:String(x.explain_bn||"")};
+}
+function showQ(){
+ const box = $("quizBody");
+ box.textContent = "";
+ if(Q.i >= Q.list.length){
+  S.quiz.total += Q.list.length;
+  S.quiz.correct += Q.score;
+  S.quiz.history.push({date:today(), score:Q.score, n:Q.list.length});
+  if(S.quiz.history.length > 30) S.quiz.history.shift();
+  bump("quizzes"); save();
+  box.append(el("h3", "", "ফলাফল: " + Q.score + " / " + Q.list.length));
+  box.append(el("p", "", Q.score === Q.list.length ? "🎉 দারুণ! সব ঠিক!" : "ভালো চেষ্টা! ভুলগুলো আবার দেখে নতুন Quiz দাও।"));
   return;
  }
-
- recognition = new SpeechRecognition();
- recognition.lang = "en-US";
- recognition.continuous = false;
- recognition.interimResults = false;
-
- recognition.onstart=()=>{
-  speaking=true;
-  status.textContent="Listening... Speak in English";
-  document.getElementById("mic").textContent="🎙 Listening...";
- };
-
- recognition.onresult=event=>{
-  const spoken=event.results[0][0].transcript;
-  status.textContent="You said: "+spoken;
-  voiceInput = true;
-  askAI(spoken);
- };
-
- recognition.onerror=event=>{
-  status.textContent="Microphone: "+event.error;
- };
-
- recognition.onend=()=>{
-  speaking=false;
-  document.getElementById("mic").textContent="🎙 Start Speaking";
- };
-
- recognition.start();
+ const q = Q.list[Q.i];
+ box.append(el("div", "sub", "প্রশ্ন " + (Q.i+1) + " / " + Q.list.length));
+ box.append(el("h3", "", q.q));
+ const fb = el("div", "hidden");
+ const next = el("button", "hidden", Q.i+1 === Q.list.length ? "ফলাফল দেখো" : "পরের প্রশ্ন");
+ next.onclick = () => { Q.i++; showQ(); };
+ const btns = [];
+ q.options.forEach((o, idx) => {
+  const b = el("button", "opt", o);
+  btns.push(b);
+  b.onclick = () => {
+   if(q.done) return;
+   q.done = true;
+   btns[q.answer].classList.add("ok");
+   if(idx === q.answer){ Q.score++; fb.textContent = "✅ ঠিক! " + q.explain; }
+   else {
+    b.classList.add("bad");
+    fb.textContent = "❌ ভুল। " + q.explain;
+    S.quiz.missed.push(q.q.slice(0,120));
+    if(S.quiz.missed.length > 10) S.quiz.missed.shift();
+   }
+   fb.className = "box";
+   next.className = "";
+  };
+  box.append(b);
+ });
+ box.append(fb, next);
+}
+$("newQuiz").onclick = async () => {
+ if(busy) return;
+ busy = true; $("newQuiz").disabled = true;
+ setStatus("Quiz তৈরি হচ্ছে...");
+ const known = Object.values(S.words).slice(-15).map(w => w.en).join(", ");
+ const mist = S.mistakes.slice(-4).map(m => '"'+m.wrong+'" -> "'+m.right+'"').join("; ");
+ const focus = (known ? "words: " + known + ". " : "") + (mist ? "mistakes: " + mist + ". " : "") + (!known && !mist ? "basic greetings, verbs and simple grammar. " : "");
+ const prompt = `Make 5 multiple-choice questions for a Bangladeshi beginner learning English. Focus on: ${focus}
+Return ONLY valid JSON, no other text:
+{"questions":[{"q":"simple English question (a short Bengali hint is allowed)","options":["A","B","C","D"],"answer":0,"explain_bn":"short Bengali explanation"}]}
+"answer" is the 0-based index of the one correct option. Exactly 4 different options per question.`;
+ try{
+  const text = await callAI([{role:"system", content:"You are a careful English teacher. Output only JSON when asked."},{role:"user", content:prompt}], 1100);
+  const data = extractJSON(text);
+  const list = data && Array.isArray(data.questions) ? data.questions.map(normQ).filter(Boolean) : [];
+  if(!list.length){
+   $("quizBody").textContent = "Quiz তৈরি করা যায়নি (AI সঠিক ফরম্যাটে দেয়নি)। আবার চেষ্টা করো।";
+   setStatus("Quiz error");
+  } else {
+   Q = {list, i:0, score:0};
+   showQ();
+   setStatus("Quiz প্রস্তুত");
+  }
+ }catch(e){
+  $("quizBody").textContent = friendlyError(e);
+  setStatus("Error");
+ }finally{
+  busy = false; $("newQuiz").disabled = false;
+ }
 };
 
-document.getElementById("stop").onclick=()=>{
- if(recognition) recognition.stop();
- speechSynthesis.cancel();
- speaking=false;
- status.textContent="Voice stopped";
+/* ---------------- Progress ---------------- */
+function streak(){
+ const d = new Date();
+ if(!S.days[d.toLocaleDateString("en-CA")]) d.setDate(d.getDate()-1);
+ let n = 0;
+ while(S.days[d.toLocaleDateString("en-CA")]){ n++; d.setDate(d.getDate()-1); }
+ return n;
+}
+function stat(label, value){
+ const r = el("div", "stat");
+ r.append(el("span", "", label), el("b", "", String(value)));
+ return r;
+}
+function renderProgress(){
+ const box = $("progressBody");
+ box.textContent = "";
+ const t = S.days[today()] || {msgs:0,lessons:0,quizzes:0,practice:0};
+ const wordList = Object.values(S.words);
+ const sec1 = el("div", "box");
+ sec1.append(
+  stat("টানা কত দিন শিখছি", streak()),
+  stat("মোট কত দিন শিখেছি", Object.keys(S.days).length),
+  stat("আজ: প্রশ্ন / Lesson / Quiz / Speaking", t.msgs+" / "+t.lessons+" / "+t.quizzes+" / "+t.practice),
+  stat("মোট শেখা শব্দ", wordList.length),
+  stat("মোট Lesson", S.lessons.length),
+  stat("Quiz-এর গড় সঠিক", S.quiz.total ? Math.round(S.quiz.correct/S.quiz.total*100)+"%" : "—"),
+  stat("Speaking চেষ্টা / ভালো", S.practice.tries+" / "+S.practice.good)
+ );
+ box.append(sec1);
+
+ if(S.lessons.length){
+  const s = el("div", "box");
+  s.append(el("b", "", "আগের Lesson"));
+  S.lessons.slice(-5).reverse().forEach(l => s.append(el("div", "sub", l.date + " — " + l.title)));
+  box.append(s);
+ }
+ if(wordList.length){
+  const s = el("div", "box");
+  s.append(el("b", "", "সাম্প্রতিক নতুন শব্দ"));
+  wordList.slice(-15).reverse().forEach(w => s.append(el("div", "sub", w.en + (w.bn ? " — " + w.bn : ""))));
+  box.append(s);
+ }
+ if(S.mistakes.length){
+  const s = el("div", "box");
+  s.append(el("b", "", "সাম্প্রতিক ভুল"));
+  S.mistakes.slice(-8).reverse().forEach(m => {
+   s.append(el("div", "sub", "❌ " + m.wrong + "  →  ✅ " + m.right + (m.note ? "  (" + m.note + ")" : "")));
+  });
+  box.append(s);
+ }
+ const weak = Object.entries(S.practice.weak).sort((a,b) => b[1]-a[1]).slice(0,8);
+ if(weak.length){
+  const s = el("div", "box");
+  s.append(el("b", "", "যে শব্দগুলো Speaking-এ বারবার মেলেনি"));
+  s.append(el("div", "sub", weak.map(([w,c]) => w + " (" + c + ")").join(", ")));
+  box.append(s);
+ }
+ if(!S.msgs && !S.lessons.length && !S.quiz.total && !S.practice.tries){
+  box.append(el("p", "sub", "এখনও কিছু শেখা হয়নি। Chat, Lesson বা Quiz দিয়ে শুরু করো!"));
+ }
+}
+
+/* ---------------- Settings ---------------- */
+function fillSettings(){
+ $("setUrl").value = S.url;
+ $("setName").value = S.name;
+ $("setAuto").checked = !!S.autoSpeak;
+}
+function cleanUrl(u){
+ u = (u||"").trim();
+ if(!u) return "";
+ if(!/^https:\/\//i.test(u)) return null;
+ try{ return new URL(u).toString(); }catch(e){ return null; }
+}
+$("saveSettings").onclick = () => {
+ const u = cleanUrl($("setUrl").value);
+ if(u === null){ alert("URL অবশ্যই https:// দিয়ে শুরু হতে হবে।"); return; }
+ S.url = u;
+ S.name = $("setName").value.trim() || "Mumin";
+ S.autoSpeak = $("setAuto").checked;
+ save(); refreshNotice();
+ setStatus("Settings সংরক্ষিত হয়েছে");
+};
+$("testConn").onclick = async () => {
+ const u = cleanUrl($("setUrl").value);
+ if(!u){ alert("আগে সঠিক https:// URL বসাও।"); return; }
+ S.url = u; save(); refreshNotice();
+ const out = $("testResult");
+ out.style.display = "block";
+ out.textContent = "পরীক্ষা চলছে...";
+ try{
+  const r = await callAI([{role:"user", content:"Reply with exactly one word: OK"}], 20);
+  out.textContent = "✅ সংযোগ ঠিক আছে। AI উত্তর দিয়েছে: " + r.slice(0,60);
+ }catch(e){
+  out.textContent = "❌ " + friendlyError(e);
+ }
+};
+$("exportBtn").onclick = () => {
+ const blob = new Blob([JSON.stringify(S, null, 1)], {type:"application/json"});
+ const a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "yumnela-progress-" + today() + ".json";
+ document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+ const f = e.target.files[0];
+ if(!f) return;
+ try{
+  const data = JSON.parse(await f.text());
+  if(!confirm("বর্তমান অগ্রগতির বদলে Backup-এর তথ্য বসানো হবে। চালিয়ে যাবে?")) return;
+  const keepUrl = S.url;
+  S = normalize(data);
+  if(!S.url) S.url = keepUrl;
+  save(); fillSettings(); refreshNotice();
+  setStatus("Backup ফেরত আনা হয়েছে");
+ }catch(err){ alert("ফাইলটি পড়া যায়নি।"); }
+ e.target.value = "";
+};
+$("resetBtn").onclick = () => {
+ if(!confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")) return;
+ const keepUrl = S.url, keepName = S.name;
+ S = defaults(); S.url = keepUrl; S.name = keepName;
+ save(); lessonShown = false;
+ $("lessonBody").textContent = "এখনও কোনো Lesson নেই। উপরের বোতাম চাপো।";
+ setStatus("সব মুছে ফেলা হয়েছে");
 };
 
-document.getElementById("clear").onclick=()=>{
- history=[];
- chat.innerHTML="";
- status.textContent="New lesson started";
-};
+/* ---------------- start ---------------- */
+refreshNotice();
+if(!S.url) showTab("settings");
+})();
 </script>
 </body>
 </html>
