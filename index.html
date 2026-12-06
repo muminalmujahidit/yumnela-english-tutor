@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My English Tutor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f3f6fb;color:#182238;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#172b4d;color:white;padding:20px;
+ text-align:center;
+}
+header h2{margin:0 0 6px}
+header p{margin:0;color:#cbd5e1}
+main{max-width:650px;margin:20px auto;padding:12px}
+.card{
+ background:white;border-radius:18px;padding:18px;
+ box-shadow:0 5px 22px #15294a12;
+}
+#chat{
+ height:390px;overflow:auto;padding:8px;
+}
+.msg{padding:12px 14px;border-radius:14px;
+ margin:10px 0;line-height:1.6;white-space:pre-wrap}
+.user{background:#e5efff;margin-left:35px}
+.ai{background:#f0f3f8;margin-right:25px}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ flex:1;min-width:0;padding:14px;
+ border:1px solid #d5dce8;border-radius:12px;
+ font-size:16px
+}
+button{
+ border:0;border-radius:12px;padding:13px 16px;
+ background:#2459d3;color:white;font-weight:bold;
+ cursor:pointer
+}
+button:disabled{opacity:.5}
+.voice{
+ width:100%;margin-top:12px;background:#087c65;
+ padding:17px;font-size:16px
+}
+.small{background:#e9eef8;color:#20304b}
+.status{text-align:center;color:#64748b;font-size:13px;margin:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>My English Tutor</h2>
+<p>Your Personal AI English Teacher</p>
+</header>
+
+<main>
+<div class="card">
+ <div id="chat">
+  <div class="msg ai">
+Hello! I am your personal English teacher.
+
+You can speak English or type your questions.
+
+Let's learn English together!
+
+বাংলা: চলো, আমরা একসঙ্গে ইংলিশ শিখি।
+  </div>
+ </div>
+
+ <div class="status" id="status">Ready to learn</div>
+
+ <div class="controls">
+  <input id="message" placeholder="Type your English question...">
+  <button id="send">Send</button>
+ </div>
+
+ <button class="voice" id="mic">🎙 Start Speaking</button>
+ <div class="controls">
+  <button class="small" id="stop" style="flex:1">Stop Voice</button>
+  <button class="small" id="clear" style="flex:1">Clear Chat</button>
+ </div>
+</div>
+</main>
+
+<script>
+const AI_URL =
+"https://mumin-ai-groq.muminalmujahid21.workers.dev/";
+
+const SYSTEM = `
+You are my personal English teacher.
+
+The student is a beginner from Bangladesh.
+His name is Mumin.
+
+Teach using simple English and Bengali explanations.
+
+RULES:
+1. Correct spelling, grammar and sentence structure.
+2. When the student asks pronunciation, show:
+   Word, easy Bengali pronunciation, IPA if possible,
+   and Bengali meaning.
+3. When the student speaks English, evaluate the
+   recognized sentence and explain mistakes.
+4. If a sentence is correct, encourage him.
+5. If incorrect, show the corrected sentence and
+   explain the mistake in simple Bengali.
+6. Translate Bengali sentences into natural English.
+7. Give examples when useful.
+8. Keep answers short and easy.
+9. Never say pronunciation is correct just because
+   spelling is correct. Explain when audio assessment
+   is unavailable.
+10. Speak naturally and encourage conversation.
+`;
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const status = document.getElementById("status");
+
+let history = [];
+let recognition = null;
+let speaking = false;
+let voiceInput = false;
+
+function addMessage(text, type) {
+ const div = document.createElement("div");
+ div.className = "msg " + type;
+ div.textContent = text;
+ chat.appendChild(div);
+ chat.scrollTop = chat.scrollHeight;
+ return div;
+}
+
+function speak(text) {
+ if (!("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+
+ const clean = text.replace(/[*#`]/g, "");
+ const utterance = new SpeechSynthesisUtterance(clean);
+ utterance.lang = "en-US";
+ utterance.rate = 0.85;
+ speechSynthesis.speak(utterance);
+}
+
+async function askAI(text) {
+ if (!text.trim()) return;
+
+ addMessage(text, "user");
+ input.value = "";
+ status.textContent = "AI is thinking...";
+ document.getElementById("send").disabled = true;
+
+ history.push({role:"user",content:text});
+ const wasVoice = voiceInput;
+ voiceInput = false;
+
+ try {
+  let response;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+   response = await fetch(AI_URL, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    signal: ctrl.signal,
+    body:JSON.stringify({
+     message:text,
+     messages:[
+      {role:"system",content:SYSTEM},
+      ...history.slice(-12)
+     ]
+    })
+   });
+  } catch (netErr) {
+   // fetch itself failed: server unreachable, DNS, timeout, or the
+   // browser blocked it (CORS / preflight / file:// origin)
+   history.pop();
+   const e = new Error(
+    netErr.name === "AbortError"
+     ? "Server took too long (30s timeout)."
+     : "Browser could not reach the AI server (network / CORS / preflight blocked)."
+   );
+   e.network = true;
+   throw e;
+  } finally {
+   clearTimeout(timer);
+  }
+
+  const raw = await response.text();
+  let data = null;
+  try { data = JSON.parse(raw); } catch (_) {}
+
+  if (!response.ok) {
+   history.pop();
+   const detail =
+    (data && (data.error?.message || data.error || data.message)) ||
+    raw.slice(0, 200) || "(empty body)";
+   throw new Error("AI server error " + response.status + ": " +
+    (typeof detail === "string" ? detail : JSON.stringify(detail)));
+  }
+
+  const answer = data
+   ? (data.response ||
+      data.reply ||
+      data.answer ||
+      data.text ||
+      (typeof data.message === "string" ? data.message : null) ||
+      data.choices?.[0]?.message?.content ||
+      data.result?.response)
+   : (raw.trim() || null);
+
+  if (!answer) {
+   history.pop();
+   throw new Error("AI response format not recognized. Server sent: " +
+    raw.slice(0, 200));
+  }
+
+  history.push({role:"assistant",content:answer});
+  addMessage(answer,"ai");
+  status.textContent = "Ready to learn";
+  if (wasVoice) speak(answer);
+
+ } catch(error) {
+  addMessage(
+   "Connection problem: " + error.message +
+   (error.network
+    ? "\n\nসম্ভাব্য কারণ: Worker চালু নেই, Worker-এ CORS/OPTIONS হ্যান্ডলার নেই, অথবা ফাইলটি file:// থেকে খোলা হয়েছে। Browser Console (F12) দেখো।"
+    : ""),
+   "ai"
+  );
+  status.textContent = "Connection error";
+ } finally {
+  document.getElementById("send").disabled = false;
+ }
+}
+
+document.getElementById("send").onclick =
+ () => askAI(input.value);
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter") askAI(input.value);
+});
+
+document.getElementById("mic").onclick=()=>{
+ const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Speech recognition is not supported. Please use Chrome.");
+  return;
+ }
+
+ recognition = new SpeechRecognition();
+ recognition.lang = "en-US";
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ recognition.onstart=()=>{
+  speaking=true;
+  status.textContent="Listening... Speak in English";
+  document.getElementById("mic").textContent="🎙 Listening...";
+ };
+
+ recognition.onresult=event=>{
+  const spoken=event.results[0][0].transcript;
+  status.textContent="You said: "+spoken;
+  voiceInput = true;
+  askAI(spoken);
+ };
+
+ recognition.onerror=event=>{
+  status.textContent="Microphone: "+event.error;
+ };
+
+ recognition.onend=()=>{
+  speaking=false;
+  document.getElementById("mic").textContent="🎙 Start Speaking";
+ };
+
+ recognition.start();
+};
+
+document.getElementById("stop").onclick=()=>{
+ if(recognition) recognition.stop();
+ speechSynthesis.cancel();
+ speaking=false;
+ status.textContent="Voice stopped";
+};
+
+document.getElementById("clear").onclick=()=>{
+ history=[];
+ chat.innerHTML="";
+ status.textContent="New lesson started";
+};
+</script>
+</body>
+</html>
