@@ -418,6 +418,103 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
 #inst .ib{flex:none;border:0;border-radius:14px;background:#fff;color:#4a1fb8;font:inherit;font-weight:900;font-size:14px;padding:10px 16px;box-shadow:0 3px 0 #cdbdf5;cursor:pointer}
 #inst .ib:active{transform:translateY(2px);box-shadow:0 1px 0 #cdbdf5}
 #inst .ix{flex:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
+
+.msg .w{border-bottom:2px dotted var(--p);border-radius:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.msg .w:active{background:var(--pl)}
+#wsheetBg{position:fixed;inset:0;z-index:130;background:rgba(36,29,59,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+#wsheetBg.show{opacity:1;pointer-events:auto}
+#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:131;max-width:560px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(50,16,127,.25);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,1,.3,1)}
+#wsheet.show{transform:none}
+#wsheet .wh{display:flex;align-items:center;gap:10px}
+#wsheet .wt{font-size:26px;font-weight:900;color:var(--pd);flex:1;word-break:break-word}
+#wsheet .wx{border:0;background:var(--pl);color:var(--pd);width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
+#wsheet .wp{color:var(--sub);font-weight:700;margin:2px 0 10px}
+#wsheet .wb{font-size:20px;font-weight:800;color:var(--tx);margin:6px 0}
+#wsheet .we{background:var(--bg);border-radius:14px;padding:10px 12px;margin:10px 0;line-height:1.55;color:var(--tx)}
+#wsheet .we small{display:block;color:var(--sub);margin-top:2px}
+#wsheet .wl{color:var(--sub);padding:14px 0;text-align:center;font-weight:700}
+#wsheet .wa{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* ---------- লিখতে শেখো ---------- */
+.wrcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:16px;background:linear-gradient(135deg,#fff,#f3ecff);color:var(--tx);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);padding:11px 14px;border-radius:18px}
+.wrcard:active{box-shadow:0 0 0 var(--line)}
+.wrcard .wi{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center}
+.wrcard .wi .ico{width:26px;height:26px}
+.wrcard .ut{flex:1;min-width:0}
+.wrcard .ut b{display:block;font-size:16px}
+.wrcard .ut span{font-size:13px;color:var(--sub)}
+.wrcard .go{color:var(--p)}
+#wr{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;animation:fadeIn .2s}
+.wrhead{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
+.wrhead h3{flex:1;margin:0;font-size:18px;color:var(--pd)}
+.wrx{width:42px;height:42px;padding:0;border-radius:50%;background:var(--pl);color:var(--pd);box-shadow:none}
+.wrx .ico{width:22px;height:22px}
+.wrbody{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:680px;margin:0 auto;padding:14px 16px 32px;-webkit-overflow-scrolling:touch}
+.wrintro{margin:14px 2px 12px;line-height:1.6}
+.tpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpbtn{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:12px;border-radius:16px;line-height:1.35}
+.tpbtn b{font-size:15px}
+.tpbtn span{font-size:12px;color:var(--sub);font-weight:600}
+.tpbtn:active{box-shadow:0 0 0 var(--line)}
+.wrown{margin-top:18px;background:#fff;border:2px dashed #cfc0f5;border-radius:18px;padding:14px}
+.wrtitle{margin:14px 0 8px;font-size:17px;line-height:1.45;color:var(--pd)}
+.dline{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0;line-height:1.55}
+.dline.r1{background:var(--pl);border-color:#d9ccf7}
+.dline.mine{background:#fff7e6;border-color:#ffe0a3}
+.dline .who{color:var(--pd)}
+.dline small{display:block;color:var(--sub);margin-top:2px}
+.dline .mini{margin:6px 6px 0 0}
+.wrtip{margin-top:12px;background:#f3ecff;border-radius:14px;padding:10px 12px;line-height:1.6;color:var(--pd)}
+.wrtip b{display:block;margin-bottom:2px}
+.wrask{margin-top:18px}
+.wrrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wrturn{margin-top:12px;background:#fff;border:2px solid var(--p);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.wrturn .wrrow button:not(.icon){flex:1}
+.wrhintbn{color:var(--sub);line-height:1.55;font-size:14px}
+.wrpeek{background:var(--pl);border-radius:12px;padding:10px 12px;font-weight:700;color:var(--pd)}
+.wrstep{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.wrnum{align-self:flex-start;background:var(--pl);color:var(--pd);font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}
+.wrstarter{font-size:13.5px;color:var(--pd);background:#f7f3ff;border-radius:10px;padding:7px 10px;line-height:1.5}
+textarea{width:100%;min-width:0;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;background:#fff;color:var(--tx);resize:vertical;line-height:1.55}
+textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px #6d3fdc1f}
+.wrmodelwrap{margin-top:14px}
+.wrmodel{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;line-height:1.7}
+.wrmodel p{margin:0 0 8px}
+.wren{font-weight:600}
+.wrbn{color:var(--sub);font-size:14px}
+.wrfb{margin-top:6px}
+.wrscore{display:flex;align-items:baseline;justify-content:center;gap:2px;margin:8px 0 12px;color:var(--p)}
+.wrscore b{font-size:56px;line-height:1}
+.wrscore span{font-size:20px;font-weight:800;color:var(--sub)}
+.wrgood{background:#f3ecff;border-radius:14px;padding:10px 12px;line-height:1.6;color:var(--pd);margin-bottom:6px}
+.fix{background:#fff7e6;border:2px solid #ffe0a3;border-radius:14px;padding:10px 12px;margin:8px 0;line-height:1.55}
+.fx-old{text-decoration:line-through;color:var(--sub)}
+.fx-new{font-weight:800;color:var(--tx)}
+.fix small{display:block;color:var(--sub);margin-top:2px}
+.mineitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:10px 12px;border-radius:16px}
+.mineitem .mi{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:22px}
+.mineitem .ut{flex:1;min-width:0}
+.mineitem .ut b{display:block;font-size:15px}
+.mineitem .ut span{font-size:12.5px;color:var(--sub)}
+.wrload{text-align:center;padding:60px 10px;color:var(--sub);font-weight:700;line-height:1.7}
+.wrdots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.wrdots i{width:11px;height:11px;border-radius:50%;background:var(--p);animation:dotb 1s infinite}
+.wrdots i:nth-child(2){animation-delay:.15s}.wrdots i:nth-child(3){animation-delay:.3s}
+#mic.rec,.wrturn .icon.rec{box-shadow:0 0 0 4px #6d3fdc44}
+
+.wrlv{display:flex;align-items:center;gap:6px;margin:14px 0 0;flex-wrap:wrap;font-size:13px;color:var(--sub);font-weight:700}
+.wrlvb{padding:6px 12px;font-size:13px;background:#fff;color:var(--pd);border:2px solid var(--line);box-shadow:none;border-radius:999px}
+.wrlvb.on{background:var(--p);color:#fff;border-color:var(--p)}
+.wrguide{margin:10px 0 14px;font-size:14px}
+.wtile{padding:9px 14px;font-size:16px;background:#fff;color:var(--tx);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:12px}
+.wtile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.wtile.on{background:var(--pl);color:var(--pd);border-color:#cdbdf5;box-shadow:0 3px 0 #cdbdf5}
+.wbank,.wans{display:flex;flex-wrap:wrap;gap:8px}
+.wans{min-height:58px;padding:10px;border-radius:14px;border:2px dashed #cfc0f5;background:#faf7ff;align-items:center}
+.wph{color:var(--sub);font-size:14px}
+.wrmsg{color:var(--pd);font-weight:700;font-size:14px;min-height:0}
+.wrmsg:empty{display:none}
+.wshk{animation:wshk .35s}
+@keyframes wshk{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
 </head>
 <body>
@@ -428,6 +525,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
  <button class="ib" id="instGo" type="button">ইনস্টল</button>
  <button class="ix" id="instX" type="button" aria-label="বন্ধ করো">✕</button>
 </div>
+<div id="wr" class="hidden"></div>
+<div id="wsheetBg"></div>
+<div id="wsheet" role="dialog" aria-label="শব্দের অর্থ"></div>
 <div id="splash" aria-hidden="true">
  <div class="spmain">
   <div class="mw xl" id="spMas" data-mascot="idle"></div>
@@ -671,7 +771,7 @@ function defaults(){
  return {
   name:"", enName:"", onboarded:false, levelSet:false, level:"a2",
   autoSpeak:false, slow:false, sfx:true, voice:"", rate:0.9, goal:20,
-  xp:0, msgs:0, units:{},
+  xp:0, msgs:0, units:{}, writes:[],
   days:{}, words:{}, mistakes:[], weak:{}, migrated:false, lessons:[],
   quiz:{total:0,correct:0,history:[]},
   practice:{tries:0,good:0,weak:{}}
@@ -684,7 +784,7 @@ function normalize(o){
  out.quiz = Object.assign(defaults().quiz, o.quiz || {});
  out.practice = Object.assign(defaults().practice, o.practice || {});
  ["days","words","units","weak"].forEach(k => { if(!out[k] || typeof out[k] !== "object" || Array.isArray(out[k])) out[k] = {}; });
- ["mistakes","lessons"].forEach(k => { if(!Array.isArray(out[k])) out[k] = []; });
+ ["mistakes","lessons","writes"].forEach(k => { if(!Array.isArray(out[k])) out[k] = []; });
  if(!out.practice.weak || typeof out.practice.weak !== "object") out.practice.weak = {};
  out.xp = Number(out.xp) || 0;
  out.goal = Number(out.goal) || 20;
@@ -1388,6 +1488,543 @@ function sayRow(mood, text){
 }
 
 /* ================= HOME (শিখো) ================= */
+/* ================= লিখতে শেখো: ডায়ালগ ও প্যারাগ্রাফ ================= */
+const WR_TOPICS = {
+ a1:{
+  dialogue:[
+   ["সালাম ও পরিচয়","Two friends meet and introduce themselves"],
+   ["দোকানে","A customer buys fruit from a shopkeeper"],
+   ["পরিবার নিয়ে","Two friends talk about their families"],
+   ["কলেজে","Two students meet at college"],
+   ["খাবার নিয়ে","Two friends talk about food"],
+   ["আবহাওয়া নিয়ে","Two friends talk about the weather"]
+  ],
+  paragraph:[
+   ["My Family","আমার পরিবার"],["My Best Friend","আমার সেরা বন্ধু"],
+   ["My Daily Routine","আমার প্রতিদিনের রুটিন"],["My College","আমার কলেজ"],
+   ["My Favourite Food","আমার প্রিয় খাবার"],["A Rainy Day","একটি বৃষ্টির দিন"]
+  ]
+ },
+ a2:{
+  dialogue:[
+   ["বন্ধুর সাথে পরীক্ষা নিয়ে","Two friends talking about the coming exam"],
+   ["ডাক্তারের কাছে","A patient and a doctor"],
+   ["দোকানে কেনাকাটা","A customer and a shopkeeper"],
+   ["শিক্ষকের সাথে","A student and a teacher"],
+   ["লাইব্রেরিতে","Two friends in a library"],
+   ["ঈদের কেনাকাটা","Two friends about Eid shopping"]
+  ],
+  paragraph:[
+   ["A Rainy Day","একটি বৃষ্টির দিন"],["My Hobby","আমার শখ"],
+   ["Mobile Phone","মোবাইল ফোন"],["The Value of Time","সময়ের মূল্য"],
+   ["Eid-ul-Fitr","ঈদুল ফিতর"],["A Visit to a Zoo","চিড়িয়াখানা ভ্রমণ"]
+  ]
+ },
+ b1:{
+  dialogue:[
+   ["বন্ধুর সাথে পরীক্ষা নিয়ে","Two friends talking about the coming exam"],
+   ["ডাক্তারের কাছে","A patient and a doctor"],
+   ["দোকানে কেনাকাটা","A customer and a shopkeeper"],
+   ["শিক্ষকের সাথে","A student and a teacher"],
+   ["লাইব্রেরিতে","Two friends in a library"],
+   ["ভবিষ্যৎ পরিকল্পনা","Two friends about their future plans"],
+   ["ঈদের কেনাকাটা","Two friends about Eid shopping"],
+   ["যাত্রাপথে","Two passengers on a journey"]
+  ],
+  paragraph:[
+   ["My Aim in Life","আমার জীবনের লক্ষ্য"],["Load-shedding","লোডশেডিং"],
+   ["The Value of Time","সময়ের মূল্য"],["Digital Bangladesh","ডিজিটাল বাংলাদেশ"],
+   ["Mobile Phone","মোবাইল ফোন"],["Environmental Pollution","পরিবেশ দূষণ"],
+   ["Eid-ul-Fitr","ঈদুল ফিতর"],["A Visit to a Zoo","চিড়িয়াখানা ভ্রমণ"]
+  ]
+ }
+};
+const WR_LV_GUIDE = {
+ a1:"একদম শুরুর পথ: ১) দেখো ও শোনো  ২) শব্দ সাজিয়ে বাক্য বানাও  ৩) তারপর নিজে লেখো। ছোট ছোট বাক্য, কোনো তাড়া নেই।",
+ a2:"মাঝের পথ: ১) আদর্শ লেখা দেখো  ২) শুরুটা দেখে বাকিটা তুমি লেখো  ৩) যাচাই করে ভুল শোধরাও।",
+ b1:"পরীক্ষার পথ: ১) আদর্শ লেখা দেখো  ২) পুরোটা নিজে লেখো  ৩) স্কোর ও ভুল দেখে উন্নতি করো।"
+};
+function wrTopics(){ return (WR_TOPICS[S.level] || WR_TOPICS.b1)[WR.tab]; }
+const wr = $("wr");
+let WR = {tab:"dialogue", view:"home"};
+
+function wrLevelTxt(){ return {a1:"A1 beginner (very simple)", a2:"A2 elementary", b1:"B1 intermediate, HSC/Inter exam level"}[S.level] || "A2"; }
+function openWriting(tab){
+ WR = {tab: tab || "dialogue", view:"home"};
+ wr.classList.remove("hidden"); document.body.style.overflow = "hidden";
+ wrRender();
+}
+function closeWriting(){
+ stopDictation(true); stopSpeaking();
+ wr.classList.add("hidden"); document.body.style.overflow = ""; updateChips();
+}
+function wrGo(view, extra){ stopDictation(true); stopSpeaking(); Object.assign(WR, {view}, extra || {}); wrRender(); }
+
+function wrRender(){
+ wr.textContent = "";
+ const head = el("div", "wrhead");
+ const atTop = (WR.view === "home" || WR.view === "mine");
+ const x = el("button", "wrx"); x.type = "button";
+ x.setAttribute("aria-label", atTop ? "বন্ধ করো" : "পেছনে");
+ x.append(iconEl(atTop ? "close" : "arrowL"));
+ x.onclick = () => { if(atTop) closeWriting(); else wrGo(WR.view === "mineview" ? "mine" : "home"); };
+ head.append(x, el("h3", "", "লিখতে শেখো"));
+ wr.append(head);
+ const body = el("div", "wrbody"); body.id = "wrBody";
+ if(atTop){
+  const seg = el("div", "seg"); seg.style.marginTop = "0";
+  [["dialogue","ডায়ালগ","Dialogue"],["paragraph","প্যারাগ্রাফ","Paragraph"],["mine","আমার লেখা","জমানো"]].forEach(([k, bn, en]) => {
+   const on = (k === "mine") ? WR.view === "mine" : (WR.view === "home" && WR.tab === k);
+   const b = el("button", on ? "on" : ""); b.append(document.createTextNode(bn), el("small", "", en));
+   b.onclick = () => { if(k === "mine") wrGo("mine"); else wrGo("home", {tab:k}); };
+   seg.append(b);
+  });
+  body.append(seg);
+ }
+ wr.append(body);
+ ({home:wrHome, loading:wrLoading, dmodel:wrDModel, dprac:wrDPrac, pguide:wrPGuide, pbuild:wrPBuild, fb:wrFeedback, mine:wrMine, mineview:wrMineView}[WR.view] || wrHome)(body);
+ body.scrollTop = 0;
+}
+
+/* ---------- topics ---------- */
+function wrHome(body){
+ const isD = WR.tab === "dialogue";
+ const lv = el("div", "wrlv"); lv.append(el("span", "", "লেভেল:"));
+ ["a1","a2","b1"].forEach(k => {
+  const b = el("button", "wrlvb" + (k === S.level ? " on" : ""), LV[k].code + " " + LV[k].bn); b.type = "button";
+  b.onclick = () => { S.level = k; S.levelSet = true; WR.help = null; save(); wrRender(); };
+  lv.append(b);
+ });
+ body.append(lv, el("div", "wrtip wrguide", WR_LV_GUIDE[S.level] || WR_LV_GUIDE.b1));
+ const grid = el("div", "tpgrid");
+ wrTopics().forEach(([a, b]) => {
+  const btn = el("button", "tpbtn"); btn.type = "button";
+  btn.append(el("b", "", a), el("span", "", b));
+  btn.onclick = () => wrStart(isD ? b : a, isD ? a : b);
+  grid.append(btn);
+ });
+ body.append(grid);
+ const box = el("div", "wrown");
+ box.append(el("div", "lab", "অথবা নিজের বিষয় লেখো"));
+ const ip = el("input"); ip.type = "text"; ip.maxLength = 70;
+ ip.placeholder = isD ? "যেমন: ইন্টারনেট নিয়ে দুই বন্ধুর কথা" : "যেমন: A Journey by Train";
+ const go = ibtn("wide", "pencil", "শুরু করো"); go.style.marginTop = "10px";
+ const run = () => { const v = ip.value.trim(); if(!v){ ip.focus(); return; } wrStart(v, v); };
+ go.onclick = run;
+ ip.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) run(); });
+ box.append(ip, go); body.append(box);
+}
+
+async function wrStart(topicEn, label){
+ WR.topic = topicEn; WR.label = label; WR.err = "";
+ wrGo("loading");
+ try{
+  WR.data = WR.tab === "dialogue" ? await genDialogue(topicEn) : await genParagraph(topicEn);
+  WR.mine = null; WR.savedId = null; WR.fb = null; WR.help = wrDefaultHelp();
+  if(WR.tab === "dialogue") wrGo("dmodel");
+  else if(S.level === "a1" && WR.data.sentences.length >= 4){ WR.build = {i:0, built:[], wrong:0, miss:0}; wrGo("pbuild"); }
+  else wrGo("pguide");
+ }catch(e){
+  WR.err = e && e.kind ? friendlyError(e) : "বানানো যায়নি। আবার চেষ্টা করো।";
+  wrGo("loading");
+ }
+}
+function wrLoading(body){
+ const b = el("div", "wrload");
+ if(WR.err){
+  b.append(el("p", "", WR.err));
+  const r = ibtn("", "repeat", "আবার চেষ্টা করো"); r.onclick = () => wrStart(WR.topic, WR.label);
+  b.append(r);
+ }else{
+  b.append(el("div", "wrdots", ""), el("p", "", "টিউটর লিখছে…"));
+  b.firstChild.append(el("i"), el("i"), el("i"));
+ }
+ body.append(b);
+}
+
+/* ---------- AI ---------- */
+async function wrAI(prompt, tokens){
+ const t = await callAI([{role:"system", content:"You are a careful English teacher for Bangladeshi HSC students. Output only valid JSON when asked. Bengali must be natural and correct."}, {role:"user", content:prompt}], tokens);
+ const j = extractJSON(t);
+ if(!j) throw aiError("format", "JSON পাওয়া যায়নি");
+ return j;
+}
+const s1 = (v, n) => (typeof v === "string" ? v.trim().slice(0, n || 400) : "");
+async function genDialogue(topic){
+ const size = {
+  a1:"Exactly 6 lines, each line only 3 to 6 words, very simple present-tense English that an absolute beginner knows",
+  a2:"Exactly 8 lines, each line 5 to 10 words, simple everyday English",
+  b1:"Exactly 8 lines, natural exam-style English with richer vocabulary"
+ }[S.level] || "Exactly 8 lines, natural English";
+ const j = await wrAI('Write ONE model English dialogue for a Bangladeshi student. Topic: ' + topic + '. Student level: ' + wrLevelTxt()
+  + '. Two speakers with simple Bangladeshi names (for example Rahim and Karim). ' + size + '. Speakers alternate, grammar fully correct, halal and family-friendly. '
+  + 'Return ONLY JSON: {"title":"Dialogue between X and Y about ...","roles":["X","Y"],"lines":[{"who":0,"en":"English line","bn":"বাংলা অর্থ"}],"tip":"one short Bengali sentence: how to write this dialogue in the exam"}', 1300);
+ const roles = Array.isArray(j.roles) && j.roles.length >= 2 ? [s1(j.roles[0], 20) || "A", s1(j.roles[1], 20) || "B"] : ["A", "B"];
+ const lines = (Array.isArray(j.lines) ? j.lines : []).map((l, i) => ({who: (l && (l.who === 0 || l.who === 1)) ? l.who : i % 2, en: s1(l && l.en, 200), bn: s1(l && l.bn, 220)})).filter(l => l.en && l.bn).slice(0, 12);
+ if(lines.length < 4) throw aiError("format", "ডায়ালগ খুব ছোট এসেছে");
+ return {title: s1(j.title, 120) || ("Dialogue about " + topic), roles, lines, tip: s1(j.tip, 300)};
+}
+async function genParagraph(topic){
+ const size = {
+  a1:"exactly 5 very short sentences (3 to 7 words each, simple present tense, words a beginner knows)",
+  a2:"6 or 7 simple sentences",
+  b1:"7 to 9 sentences, Inter/HSC exam level"
+ }[S.level] || "7 sentences";
+ const j = await wrAI('A Bangladeshi student must write a paragraph on: "' + topic + '". Student level: ' + wrLevelTxt()
+  + '. The model paragraph has ' + size + ', correct grammar, halal content. Return ONLY JSON: {"parts":[{"label":"Topic sentence","hint":"Bengali: what to write in this step, very simple (1-2 lines)","starter":"an example English opening sentence"},'
+  + '{"label":"Supporting sentences","hint":"Bengali: which ideas to use","starter":"an example English sentence"},'
+  + '{"label":"Conclusion","hint":"Bengali: how to end","starter":"an example English closing sentence"}],'
+  + '"sentences":[{"en":"model sentence 1","bn":"বাংলা অর্থ"}],"words":[{"en":"useful word","bn":"বাংলা অর্থ"}],"modelbn":"Bengali translation of the whole model paragraph"}'
+  + ' ("sentences" = the model paragraph split into its sentences in order; "words" = exactly 6 useful words for this topic).', 1900);
+ const parts = (Array.isArray(j.parts) ? j.parts : []).slice(0, 3).map(p => ({label: s1(p && p.label, 40), hint: s1(p && p.hint, 260), starter: s1(p && p.starter, 220)}));
+ const sentences = (Array.isArray(j.sentences) ? j.sentences : []).map(x => ({en: s1(x && x.en, 200), bn: s1(x && x.bn, 220)})).filter(x => x.en).slice(0, 12);
+ const words = (Array.isArray(j.words) ? j.words : []).map(x => ({en: s1(x && x.en, 40), bn: s1(x && x.bn, 60)})).filter(x => x.en && x.bn).slice(0, 8);
+ const model = sentences.map(x => x.en).join(" ");
+ if(parts.length < 3 || sentences.length < 3) throw aiError("format", "প্যারাগ্রাফ অসম্পূর্ণ এসেছে");
+ return {topic, parts, sentences, words, model, modelbn: s1(j.modelbn, 1800)};
+}
+async function checkWork(kind, payload){
+ const fbShape = '{"score":0-10 integer,"good":"Bengali: 1-2 lines on what was good","fixes":[{"mine":"student sentence","better":"corrected English sentence","note":"Bengali: why"}],"tip":"one Bengali tip"}';
+ const j = await wrAI(kind === "dialogue"
+  ? 'A student practised this dialogue. Compare each student line with the model line; the student need not match word-for-word, judge meaning and grammar. Max 4 fixes, only real mistakes. Be kind and encouraging. Data: ' + JSON.stringify(payload) + ' Return ONLY JSON: ' + fbShape
+  : 'A Bangladeshi Inter/HSC student wrote this paragraph. Judge topic sentence, supporting sentences, conclusion, grammar and spelling. Max 4 fixes, only real mistakes. Be kind. Also write "improved": the student\'s own ideas rewritten as one polished paragraph. Data: ' + JSON.stringify(payload) + ' Return ONLY JSON: {"score":0-10 integer,"good":"Bengali: 1-2 lines","fixes":[{"mine":"","better":"","note":"Bengali"}],"improved":"improved paragraph","tip":"one Bengali tip"}', 1400);
+ const fixes = (Array.isArray(j.fixes) ? j.fixes : []).slice(0, 4).map(f => ({mine: s1(f && f.mine, 220), better: s1(f && f.better, 220), note: s1(f && f.note, 260)})).filter(f => f.better);
+ return {score: Math.max(0, Math.min(10, Math.round(Number(j.score) || 0))), good: s1(j.good, 300), fixes, improved: s1(j.improved, 1500), tip: s1(j.tip, 300)};
+}
+
+/* ---------- save ---------- */
+function wrSaveEntry(type){
+ const id = WR.savedId || Date.now();
+ const entry = {id, type, title: WR.label || WR.topic, date: today(), data: WR.data, mine: WR.mine, fb: WR.fb, score: WR.fb ? WR.fb.score : null};
+ const i = S.writes.findIndex(w => w.id === id);
+ if(i >= 0) S.writes[i] = entry; else S.writes.unshift(entry);
+ if(S.writes.length > 40) S.writes.length = 40;
+ WR.savedId = id; save();
+}
+function wrAward(score){
+ const g = 10 + (score || 0);
+ S.xp += g; bump("xp", g); save(); tone([523, 659, 784], .12);
+ return g;
+}
+
+/* ---------- dialogue ---------- */
+function dlineNode(d, l, mine){
+ const row = el("div", "dline" + (l.who === 1 ? " r1" : "") + (mine ? " mine" : ""));
+ const nm = mine ? "তুমি" : d.roles[l.who];
+ const t = el("div"); t.append(el("b", "who", nm + ": "), document.createTextNode(l.en)); row.append(t);
+ if(l.bn && !mine) row.append(el("small", "", l.bn));
+ if(!mine){
+  const sp = ibtn("mini", "speaker", ""); sp.onclick = () => speak(l.en);
+  const sl = ibtn("mini", "turtle", ""); sl.onclick = () => speak(l.en, {slow:true});
+  row.append(sp, sl);
+ }
+ return row;
+}
+const WR_HELP = [["arrange","সাজিয়ে দাও","সবচেয়ে সহজ"],["frame","শুরুটা দাও","মাঝামাঝি"],["free","নিজে","পরীক্ষার মতো"]];
+function wrDefaultHelp(){ return {a1:"arrange", a2:"frame", b1:"free"}[S.level] || "free"; }
+const wrNorm = s => String(s).toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+
+/* শব্দ-সাজানোর টাইল (A1 সাহায্য) */
+function wrTiles(sentence){
+ const words = sentence.split(/\s+/).filter(Boolean);
+ const order = words.map((w, i) => i);
+ let tries = 0;
+ do{ order.sort(() => Math.random() - .5); tries++; }while(order.length > 1 && tries < 12 && order.every((v, i) => v === i));
+ const placed = [];
+ const ans = el("div", "wans"), bank = el("div", "wbank");
+ const draw = () => {
+  ans.textContent = ""; bank.textContent = "";
+  if(!placed.length) ans.append(el("span", "wph", "নিচের শব্দগুলো চেপে এখানে সাজাও"));
+  placed.forEach(i => { const t = el("button", "wtile on", words[i]); t.type = "button"; t.onclick = () => { placed.splice(placed.indexOf(i), 1); draw(); }; ans.append(t); });
+  order.filter(i => placed.indexOf(i) < 0).forEach(i => { const t = el("button", "wtile", words[i]); t.type = "button"; t.onclick = () => { placed.push(i); draw(); }; bank.append(t); });
+ };
+ draw();
+ return {ans, bank, value: () => placed.map(i => words[i]).join(" "), count: () => placed.length, total: words.length};
+}
+
+function wrDModel(body){
+ const d = WR.data;
+ if(!WR.help) WR.help = wrDefaultHelp();
+ body.append(el("h4", "wrtitle", d.title));
+ d.lines.forEach(l => body.append(dlineNode(d, l)));
+ if(d.tip){ const t = el("div", "wrtip"); t.append(el("b", "", "পরীক্ষার টিপস"), el("span", "", d.tip)); body.append(t); }
+ body.append(el("div", "lab wrask", "কতটা সাহায্য চাও?"));
+ const seg = el("div", "seg"); seg.style.marginTop = "0";
+ WR_HELP.forEach(([k, bn, sm]) => {
+  const b = el("button", WR.help === k ? "on" : ""); b.type = "button"; b.append(document.createTextNode(bn), el("small", "", sm));
+  b.onclick = () => { WR.help = k; wrRender(); };
+  seg.append(b);
+ });
+ body.append(seg);
+ body.append(el("div", "lab wrask", "এবার তুমি কোন ভূমিকায় বলবে?"));
+ const row = el("div", "wrrow");
+ d.roles.forEach((r, i) => {
+  const b = ibtn("", "mic", "আমি " + r); b.onclick = () => { WR.prac = {role:i, i:0, log:[], mine:[], wrong:0}; wrGo("dprac"); wrPracNext(); };
+  row.append(b);
+ });
+ body.append(row);
+ const sv = el("button", "small wide", WR.savedId ? "✓ আমার লেখায় আছে" : "আমার লেখায় রাখো"); sv.type = "button"; sv.style.marginTop = "12px";
+ sv.onclick = () => { wrSaveEntry("dialogue"); sv.textContent = "✓ আমার লেখায় আছে"; };
+ body.append(sv);
+}
+function wrPracNext(){
+ const p = WR.prac, d = WR.data; let last = null;
+ while(p.i < d.lines.length && d.lines[p.i].who !== p.role){ last = d.lines[p.i]; p.log.push(Object.assign({}, last)); p.i++; }
+ wrRender();
+ if(last) speak(last.en);
+}
+function wrDPrac(body){
+ const p = WR.prac, d = WR.data, help = WR.help || wrDefaultHelp();
+ const hl = WR_HELP.filter(h => h[0] === help)[0];
+ body.append(el("h4", "wrtitle", d.title), el("p", "sub", "তুমি: " + d.roles[p.role] + "  •  সাহায্য: " + hl[1]));
+ p.log.forEach(l => body.append(dlineNode(d, l, !!l.mine)));
+ if(p.i >= d.lines.length){
+  body.append(el("div", "wrtip", "ডায়ালগ শেষ!"));
+  const go = ibtn("wide", "check", help === "arrange" ? "ফলাফল দেখো" : "যাচাই করো"); go.style.marginTop = "12px";
+  go.onclick = async () => {
+   WR.mine = p.mine;
+   if(help === "arrange"){
+    WR.fb = {score: Math.max(6, 10 - p.wrong), good: "সব লাইন ঠিকঠাক সাজিয়েছো! ভুল চেষ্টা হয়েছে " + bnNum(p.wrong) + " বার।", fixes: [], improved: "", tip: "এবার “শুরুটা দাও” সাহায্য বেছে নিজে বাক্য শেষ করার চেষ্টা করো। এভাবেই নিজে লিখতে শিখবে।"};
+    WR.xp = wrAward(WR.fb.score); wrSaveEntry("dialogue"); wrGo("fb"); return;
+   }
+   go.disabled = true; go.textContent = "যাচাই হচ্ছে…";
+   try{
+    WR.fb = await checkWork("dialogue", p.mine.map(m => ({model_line: m.exp, student_line: m.mine})));
+    WR.xp = wrAward(WR.fb.score); wrSaveEntry("dialogue"); wrGo("fb");
+   }catch(e){ go.disabled = false; go.textContent = "যাচাই করো"; body.append(el("p", "sub", e && e.kind ? friendlyError(e) : "যাচাই করা যায়নি। আবার চেষ্টা করো।")); }
+  };
+  body.append(go); return;
+ }
+ const line = d.lines[p.i];
+ const words = line.en.split(/\s+/).filter(Boolean);
+ const turn = el("div", "wrturn");
+ turn.append(el("b", "", "তোমার পালা"), el("div", "wrhintbn", "বাংলায় বলতে চাইছো: " + line.bn));
+ const msg = el("div", "wrmsg");
+ const peek = el("button", "small", "উত্তরটা দেখাও"); peek.type = "button";
+ const reveal = el("div", "wrpeek hidden", line.en);
+ peek.onclick = () => { reveal.classList.remove("hidden"); speak(line.en); };
+
+ if(help === "arrange"){
+  const t = wrTiles(line.en);
+  const ok = ibtn("wide", "check", "ঠিক আছে?"); ok.type = "button";
+  ok.onclick = () => {
+   if(t.count() < t.total){ msg.textContent = "সবগুলো শব্দ বসাও।"; return; }
+   if(wrNorm(t.value()) === wrNorm(line.en)){
+    tone([523, 659], .1);
+    p.mine.push({exp: line.en, mine: line.en}); p.log.push({who: p.role, en: line.en, mine: true}); p.i++; wrPracNext();
+   }else{
+    p.wrong++; msg.textContent = "একটু বাকি আছে, শব্দের ক্রম আবার দেখো।"; turn.classList.remove("wshk"); void turn.offsetWidth; turn.classList.add("wshk");
+    tone([220], .15);
+    if(p.wrong >= 2) reveal.classList.remove("hidden");
+   }
+  };
+  turn.append(t.ans, t.bank, ok, msg, peek, reveal);
+ }else{
+  const startN = help === "frame" ? Math.min(3, Math.max(1, Math.ceil(words.length / 3))) : 0;
+  const start = words.slice(0, startN).join(" ");
+  const ip = el("input"); ip.type = "text"; ip.autocomplete = "off";
+  ip.placeholder = help === "frame" ? "শুরুটা দেওয়া আছে, বাকিটা শেষ করো…" : "ইংরেজিতে লেখো বা মাইকে বলো…";
+  if(start) ip.value = start + " ";
+  const row = el("div", "wrrow");
+  const mic = ibtn("icon", "mic", ""); mic.type = "button";
+  const ok = ibtn("", "arrowR", "পরের লাইন", true); ok.type = "button";
+  mic.onclick = () => {
+   if(dict){ stopDictation(); return; }
+   mic.classList.add("rec");
+   const done = () => mic.classList.remove("rec");
+   const fill = t => { ip.value = (start && wrNorm(t).indexOf(wrNorm(start)) !== 0) ? start + " " + t : t; };
+   const dd = startDictation({hold:false, silenceMs:2200, maxWaitMs:12000, onLive: fill, onError: c => { done(); msg.textContent = c === "unsupported" ? "এই ব্রাউজারে বলার সুবিধা নেই। লিখে দাও।" : sttError(c); }, onFinal: t => { done(); if(t) fill(t); }});
+   if(!dd) done();
+  };
+  ok.onclick = () => {
+   const v = ip.value.trim();
+   if(!v || (start && wrNorm(v) === wrNorm(start))){ msg.textContent = "বাক্যটা শেষ করো।"; ip.focus(); return; }
+   stopDictation(true);
+   p.mine.push({exp: line.en, mine: v}); p.log.push({who: p.role, en: v, mine: true}); p.i++; wrPracNext();
+  };
+  ip.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) ok.onclick(); });
+  row.append(mic, ok);
+  turn.append(ip, row, msg, peek, reveal);
+ }
+ body.append(turn);
+ setTimeout(() => { try{ turn.scrollIntoView({block:"nearest"}); }catch(e){} }, 60);
+}
+
+/* ---------- A1: বাক্য সাজিয়ে প্যারাগ্রাফ বানাও ---------- */
+function wrPBuild(body){
+ const d = WR.data, B = WR.build, n = d.sentences.length;
+ body.append(el("h4", "wrtitle", d.topic));
+ if(B.i < n){
+  body.append(el("p", "sub", "বাংলা অর্থ দেখে ইংরেজি বাক্য সাজাও। একটা একটা করে পুরো প্যারাগ্রাফ তৈরি হবে।"));
+  body.append(el("div", "wrnum", "বাক্য " + bnNum(B.i + 1) + " / " + bnNum(n)));
+ }
+ if(B.built.length){ const b = el("div", "wrmodel"); b.textContent = B.built.join(" "); body.append(b); }
+ if(B.i >= n){
+  body.append(el("div", "wrtip", "চমৎকার! তুমি নিজে পুরো প্যারাগ্রাফটা সাজিয়ে ফেলেছো।"));
+  if(d.modelbn) body.append(el("p", "wrbn", d.modelbn));
+  const sp = ibtn("mini", "speaker", "শোনো"); sp.onclick = () => speak(d.model);
+  const sl = ibtn("mini", "turtle", "ধীরে"); sl.onclick = () => speak(d.model, {slow:true});
+  body.append(sp, sl);
+  if(!B.awarded){
+   B.awarded = true; WR.xp = wrAward(Math.max(4, 8 - B.wrong)); WR.mine = null; WR.fb = null; wrSaveEntry("paragraph");
+  }
+  body.append(el("p", "sub", "+" + bnNum(WR.xp) + " XP পেলে। এটা “আমার লেখা”-য় জমা হয়েছে।"));
+  const row = el("div", "wrrow"); row.style.marginTop = "14px";
+  const own = ibtn("", "pencil", "এবার নিজে লিখে দেখো"); own.onclick = () => wrGo("pguide");
+  const other = el("button", "small", "অন্য বিষয়"); other.type = "button"; other.onclick = () => wrGo("home");
+  row.append(own, other); body.append(row);
+  return;
+ }
+ const s = d.sentences[B.i];
+ const turn = el("div", "wrturn");
+ turn.append(el("b", "", "ইংরেজিতে সাজাও"), el("div", "wrhintbn", s.bn || ""));
+ const t = wrTiles(s.en);
+ const msg = el("div", "wrmsg");
+ const ok = ibtn("wide", "check", "ঠিক আছে?"); ok.type = "button";
+ const reveal = el("div", "wrpeek hidden", s.en);
+ ok.onclick = () => {
+  if(t.count() < t.total){ msg.textContent = "সবগুলো শব্দ বসাও।"; return; }
+  if(wrNorm(t.value()) === wrNorm(s.en)){
+   tone([523, 659], .1); B.miss = 0; B.built.push(s.en); B.i++; speak(s.en); wrRender();
+  }else{
+   B.wrong++; B.miss = (B.miss || 0) + 1; msg.textContent = "একটু বাকি আছে, শব্দের ক্রম আবার দেখো।";
+   turn.classList.remove("wshk"); void turn.offsetWidth; turn.classList.add("wshk"); tone([220], .15);
+   if(B.miss >= 2) reveal.classList.remove("hidden");
+  }
+ };
+ const sp = ibtn("mini", "speaker", "শোনো"); sp.onclick = () => speak(s.en);
+ turn.append(t.ans, t.bank, ok, msg, sp, reveal);
+ body.append(turn);
+}
+
+/* ---------- paragraph ---------- */
+function wrPGuide(body){
+ const d = WR.data;
+ body.append(el("h4", "wrtitle", d.topic), el("p", "sub", "তিনটা ধাপে নিজে লেখো। প্রতিটা ধাপে উদাহরণ আছে, কপি না করে নিজের মতো লেখো।"));
+ if(d.words && d.words.length){
+  body.append(el("div", "lab", "কাজে লাগবে এমন শব্দ (চাপলে শুনবে)"));
+  const wc = el("div", "chipsrow");
+  d.words.forEach(w => { const c = el("button", "tchip", w.en + " = " + w.bn); c.type = "button"; c.onclick = () => speak(w.en); wc.append(c); });
+  body.append(wc);
+ }
+ const fields = [];
+ d.parts.forEach((pt, i) => {
+  const c = el("div", "wrstep");
+  c.append(el("div", "wrnum", "ধাপ " + bnNum(i + 1)), el("b", "", pt.label), el("div", "wrhintbn", pt.hint));
+  if(pt.starter) c.append(el("div", "wrstarter", "যেমন: " + pt.starter));
+  const ta = el("textarea"); ta.rows = i === 1 ? 5 : 2; ta.placeholder = "এখানে ইংরেজিতে লেখো…";
+  const prev = WR.mine && WR.mine[i]; if(prev) ta.value = prev;
+  fields.push(ta); c.append(ta); body.append(c);
+ });
+ const msg = el("p", "sub");
+ const go = ibtn("wide", "check", "যাচাই করো");
+ go.onclick = async () => {
+  const v = fields.map(f => f.value.trim()); WR.mine = v;
+  if(v[0].length < 8 || v[1].length < 20 || v[2].length < 8){ msg.textContent = "তিনটা ধাপই একটু বিস্তারিত লেখো, তারপর যাচাই করাও।"; return; }
+  go.disabled = true; go.textContent = "যাচাই হচ্ছে…"; msg.textContent = "";
+  try{
+   WR.fb = await checkWork("paragraph", {topic: d.topic, topic_sentence: v[0], supporting_sentences: v[1], conclusion: v[2]});
+   WR.xp = wrAward(WR.fb.score); wrSaveEntry("paragraph"); wrGo("fb");
+  }catch(e){ go.disabled = false; go.textContent = "যাচাই করো"; msg.textContent = e && e.kind ? friendlyError(e) : "যাচাই করা যায়নি। আবার চেষ্টা করো।"; }
+ };
+ body.append(go, msg);
+ body.append(modelBlock(d));
+}
+function modelBlock(d){
+ const w = el("div", "wrmodelwrap");
+ const b = el("button", "small wide", "আদর্শ প্যারাগ্রাফ দেখো"); b.type = "button";
+ const c = el("div", "wrmodel hidden");
+ c.append(el("p", "wren", d.model));
+ if(d.modelbn) c.append(el("p", "wrbn", d.modelbn));
+ const sp = ibtn("mini", "speaker", "শোনো"); sp.onclick = () => speak(d.model);
+ const sl = ibtn("mini", "turtle", "ধীরে"); sl.onclick = () => speak(d.model, {slow:true});
+ c.append(sp, sl);
+ b.onclick = () => { const h = c.classList.toggle("hidden"); b.textContent = h ? "আদর্শ প্যারাগ্রাফ দেখো" : "আদর্শ প্যারাগ্রাফ লুকাও"; };
+ w.append(b, c); return w;
+}
+
+/* ---------- feedback ---------- */
+function fbBlock(fb){
+ const f = el("div", "wrfb");
+ const sc = el("div", "wrscore"); sc.append(el("b", "", bnNum(fb.score)), el("span", "", " / ১০"));
+ f.append(sc);
+ if(fb.good) f.append(el("div", "wrgood", fb.good));
+ if(fb.fixes.length){
+  f.append(el("div", "lab", "যা শোধরাতে হবে"));
+  fb.fixes.forEach(x => {
+   const c = el("div", "fix");
+   if(x.mine) c.append(el("div", "fx-old", x.mine));
+   c.append(el("div", "fx-new", x.better));
+   if(x.note) c.append(el("small", "", x.note));
+   f.append(c);
+  });
+ }else f.append(el("div", "wrgood", "কোনো বড় ভুল পাওয়া যায়নি। চমৎকার!"));
+ if(fb.improved){ f.append(el("div", "lab", "তোমার ভাবনায় সাজানো প্যারাগ্রাফ"), el("div", "wrmodel", fb.improved)); }
+ if(fb.tip) f.append(el("div", "wrtip", fb.tip));
+ return f;
+}
+function wrFeedback(body){
+ const fb = WR.fb;
+ body.append(el("h4", "wrtitle", "তোমার ফলাফল"));
+ body.append(fbBlock(fb));
+ if(WR.xp) body.append(el("p", "sub", "+" + bnNum(WR.xp) + " XP পেলে। লেখাটা “আমার লেখা”-য় জমা হয়েছে।"));
+ if(WR.tab === "paragraph") body.append(modelBlock(WR.data));
+ const row = el("div", "wrrow"); row.style.marginTop = "14px";
+ const again = ibtn("", "repeat", "আবার চেষ্টা করি");
+ again.onclick = () => { if(WR.tab === "dialogue") wrGo("dmodel"); else wrGo("pguide"); };
+ const done = el("button", "small", "অন্য বিষয়"); done.type = "button"; done.onclick = () => wrGo("home");
+ row.append(again, done); body.append(row);
+}
+
+/* ---------- my writings ---------- */
+function wrMine(body){
+ if(!S.writes.length){
+  body.append(el("p", "sub wrintro", "এখনো কিছু জমা হয়নি। ডায়ালগ বা প্যারাগ্রাফ লিখলে এখানে জমা থাকবে, পরীক্ষার আগে আবার পড়তে ও অনুশীলন করতে পারবে।"));
+  return;
+ }
+ S.writes.forEach(w => {
+  const b = el("button", "mineitem"); b.type = "button";
+  const t = el("div", "ut");
+  t.append(el("b", "", w.title), el("span", "", (w.type === "dialogue" ? "ডায়ালগ" : "প্যারাগ্রাফ") + " • " + bnNum(w.date) + (w.score != null ? " • স্কোর " + bnNum(w.score) + "/১০" : "")));
+  b.append(el("div", "mi", w.type === "dialogue" ? "💬" : "📝"), t);
+  b.onclick = () => wrGo("mineview", {entry: w});
+  body.append(b);
+ });
+}
+function wrMineView(body){
+ const w = WR.entry, d = w.data;
+ body.append(el("h4", "wrtitle", w.title));
+ if(w.type === "dialogue"){
+  body.append(el("p", "sub", d.title));
+  d.lines.forEach(l => body.append(dlineNode(d, l)));
+  if(w.mine && w.mine.length){ body.append(el("div", "lab", "তোমার বলা লাইন")); w.mine.forEach(m => body.append(el("div", "dline mine", m.mine))); }
+ }else{
+  if(w.mine && w.mine.length){
+   body.append(el("div", "lab", "তোমার লেখা"));
+   body.append(el("div", "wrmodel", w.mine.filter(Boolean).join(" ")));
+  }
+  body.append(modelBlock(d));
+ }
+ if(w.fb) body.append(fbBlock(w.fb));
+ const row = el("div", "wrrow"); row.style.marginTop = "14px";
+ const again = ibtn("", "repeat", "আবার অনুশীলন");
+ again.onclick = () => {
+  WR.tab = w.type; WR.data = d; WR.topic = w.title; WR.label = w.title; WR.savedId = w.id; WR.fb = null;
+  WR.mine = w.type === "paragraph" ? (w.mine || null) : null;
+  WR.help = wrDefaultHelp();
+  if(w.type === "dialogue") wrGo("dmodel");
+  else if(S.level === "a1" && d.sentences && d.sentences.length >= 4){ WR.build = {i:0, built:[], wrong:0, miss:0}; wrGo("pbuild"); }
+  else wrGo("pguide");
+ };
+ const del = el("button", "small danger", "মুছে ফেলো"); del.type = "button";
+ del.onclick = async () => {
+  if(await askConfirm({title:"এই লেখা মুছবে?", text:"“" + w.title + "” জমা থেকে চলে যাবে।", ok:"মুছো", danger:true})){
+   S.writes = S.writes.filter(x => x.id !== w.id); save(); wrGo("mine");
+  }
+ };
+ row.append(again, del); body.append(row);
+}
+
 function renderHome(){
  const box = $("tab-learn");
  box.textContent = "";
@@ -1431,6 +2068,15 @@ function renderHome(){
  pr.append(document.createTextNode(LV[S.level].code + " লেভেল: " + bnNum(doneN) + " / " + bnNum(lu.length) + " পাঠ শেষ"));
  const bar = el("div", "bar"); const bi = el("i"); bi.style.width = Math.round(doneN / lu.length * 100) + "%"; bar.append(bi); pr.append(bar);
  box.append(pr);
+
+ /* লিখতে শেখো */
+ const wrc = el("button", "wrcard"); wrc.type = "button";
+ const wi = el("div", "wi"); wi.append(iconEl("pencil"));
+ const wt = el("div", "ut"); wt.append(el("b", "", "লিখতে শেখো"), el("span", "", "ডায়ালগ ও প্যারাগ্রাফ • পরীক্ষার জন্য"));
+ const wg = iconEl("arrowR", "go");
+ wrc.append(wi, wt, wg);
+ wrc.onclick = () => openWriting("dialogue");
+ box.append(wrc);
 
  /* ভুল শোধরানোর কার্ড */
  const wc = weakCount();
@@ -1942,6 +2588,13 @@ Rules:
 2. If the message is only one word or looks unfinished (for example just "What"), do NOT lecture and do NOT assume it is a mistake. Reply with ONE short friendly line asking them to say the full sentence, with one tiny example.
 3. For pronunciation questions show: Word, easy Bengali pronunciation, Bengali meaning, one example. Give IPA only if you are sure.
 4. Translate Bengali sentences into natural English and give the Bengali meaning.
+4b. WHEN THE STUDENT WRITES IN BENGALI (a sentence to translate, or "X ইংরেজিতে কী?", or a word meaning question), answer in EXACTLY this layout, no extra chatter before it:
+English: <natural English sentence>
+উচ্চারণ: <easy Bengali-script pronunciation of the whole English sentence, e.g. আই অ্যাম হাংরি>
+অর্থ: <the Bengali meaning>
+শব্দে শব্দে: <each English word = Bengali meaning, separated by " | ">
+আরও: <1 or 2 similar useful English sentences with Bengali meaning>
+Then add ONE short Bengali line inviting the student to repeat it aloud, and one tiny task. Never write Bengali pronunciation in Latin letters.
 5. A message starting with "(Spoken)" came from speech-to-text, so you only see text. Never claim the pronunciation was good or bad because of spelling; say that audio checking is not available.
 6. End with one small question or one tiny task.
 7. Student memory - lessons done: ${done}. Recent words: ${m.words}. Recent mistakes: ${m.mist}. Revise them naturally when relevant.
@@ -1964,9 +2617,87 @@ function applyLog(log){
  if(Array.isArray(log.fix)) log.fix.slice(0,3).forEach(f => { if(Array.isArray(f)) addMistake(f[0], f[1], f[2]); });
  if(Array.isArray(log.words)) log.words.slice(0,3).forEach(w => { if(Array.isArray(w)) addWord(w[0], w[1]); });
 }
+/* ===== tap-a-word: meaning + Bengali pronunciation ===== */
+const DKEY = "yumnela_dict";
+let dictCache = {};
+try{ dictCache = JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; }catch(e){ dictCache = {}; }
+function saveDictCache(){
+ try{
+  const ks = Object.keys(dictCache);
+  if(ks.length > 300) ks.slice(0, ks.length - 300).forEach(k => delete dictCache[k]);
+  localStorage.setItem(DKEY, JSON.stringify(dictCache));
+ }catch(e){}
+}
+function linkWords(text){
+ const out = [];
+ String(text).split(/([A-Za-z][A-Za-z'’-]*)/).forEach((part, i) => {
+  if(i % 2 === 1 && (part.length > 1 || /^[AaIi]$/.test(part))){
+   const sp = el("span", "w", part);
+   sp.onclick = () => openWord(part);
+   out.push(sp);
+  } else if(part) out.push(document.createTextNode(part));
+ });
+ return out;
+}
+function closeWord(){ $("wsheet").classList.remove("show"); $("wsheetBg").classList.remove("show"); }
+$("wsheetBg").onclick = closeWord;
+function parseWordJson(raw){
+ const a = raw.indexOf("{"), b = raw.lastIndexOf("}");
+ if(a < 0 || b < a) throw new Error("bad json");
+ const j = JSON.parse(raw.slice(a, b+1));
+ const g = k => (typeof j[k] === "string" ? j[k].trim().slice(0, 160) : "");
+ const r = {bn:g("bn"), pron:g("pron"), pos:g("pos"), ex:g("ex"), exbn:g("exbn")};
+ if(!r.bn) throw new Error("empty");
+ return r;
+}
+function paintWord(word, info, err){
+ const sh = $("wsheet"); sh.textContent = "";
+ const head = el("div", "wh");
+ head.append(el("div", "wt", word));
+ const sp = ibtn("mini", "speaker", ""); sp.style.margin = "0"; sp.onclick = () => speak(word);
+ const sl = ibtn("mini", "turtle", ""); sl.style.margin = "0"; sl.onclick = () => speak(word, {slow:true});
+ const x = el("button", "wx", "✕"); x.type = "button"; x.onclick = closeWord;
+ head.append(sp, sl, x); sh.append(head);
+ if(err){ sh.append(el("div", "wl", err)); return; }
+ if(!info){ sh.append(el("div", "wl", "অর্থ খোঁজা হচ্ছে…")); return; }
+ sh.append(el("div", "wp", (info.pron ? "উচ্চারণ: " + info.pron : "") + (info.pos ? "  •  " + info.pos : "")));
+ sh.append(el("div", "wb", info.bn));
+ if(info.ex){
+  const ex = el("div", "we", info.ex);
+  if(info.exbn) ex.append(el("small", "", info.exbn));
+  const eb = ibtn("mini", "speaker", ""); eb.style.margin = "6px 0 0"; eb.onclick = () => speak(info.ex);
+  ex.append(eb); sh.append(ex);
+ }
+ const acts = el("div", "wa");
+ const key = word.toLowerCase();
+ const saved = !!S.words[key];
+ const add = el("button", "mini", saved ? "✓ খাতায় আছে" : "খাতায় রাখো");
+ add.type = "button"; add.style.margin = "0";
+ add.onclick = () => { addWord(word, info.bn); save(); add.textContent = "✓ খাতায় আছে"; };
+ acts.append(add); sh.append(acts);
+}
+async function openWord(word){
+ const key = word.toLowerCase().replace(/^[-'’]+|[-'’]+$/g, "");
+ if(!key) return;
+ $("wsheet").classList.add("show"); $("wsheetBg").classList.add("show");
+ speak(word);
+ if(dictCache[key]){ paintWord(word, dictCache[key]); return; }
+ paintWord(word, null);
+ try{
+  const raw = await callAI([
+   {role:"system", content:"You are an English-Bengali dictionary for a Bangladeshi student. Reply with ONLY one JSON object, no other text: {\"bn\":\"short Bengali meaning\",\"pron\":\"pronunciation written in Bengali script\",\"pos\":\"part of speech in Bengali, e.g. বিশেষ্য/ক্রিয়া/বিশেষণ\",\"ex\":\"one short simple English example sentence\",\"exbn\":\"Bengali meaning of the example\"}"},
+   {role:"user", content: word}
+  ], 220);
+  const info = parseWordJson(raw);
+  dictCache[key] = info; saveDictCache();
+  if($("wsheet").classList.contains("show") && $("wsheet").querySelector(".wt") && $("wsheet").querySelector(".wt").textContent === word) paintWord(word, info);
+ }catch(e){
+  paintWord(word, null, e && e.kind ? friendlyError(e) : "অর্থ পাওয়া যায়নি। আবার চেষ্টা করো।");
+ }
+}
 function addMessage(text, type, withAudio){
  const div = el("div", "msg " + type);
- div.append(document.createTextNode(text));
+ if(type === "ai") div.append(...linkWords(text)); else div.append(document.createTextNode(text));
  if(withAudio){
   div.append(document.createElement("br"));
   const b = ibtn("mini", "speaker", "শোনো"); b.onclick = () => speak(text);
@@ -1980,7 +2711,7 @@ function addMessage(text, type, withAudio){
 function greet(){
  chat.textContent = "";
  const n = S.name || "বন্ধু";
- addMessage("আসসালামু আলাইকুম, " + n + "! 🌙\n\nBismillah. I am your English teacher. Let's practice together, InshaAllah.\n\nনিচের যেকোনো একটা বেছে নাও, অথবা নিজে ইংলিশে লেখো / বলো। বাংলায় লিখলেও আমি বুঝব।", "ai", true);
+ addMessage("আসসালামু আলাইকুম, " + n + "! 🌙\n\nBismillah. I am your English teacher. Let's practice together, InshaAllah.\n\nনিচের যেকোনো একটা বেছে নাও, অথবা নিজে ইংলিশে লেখো / বলো। বাংলায় লিখলেও আমি বুঝব। ইংরেজি যেকোনো শব্দে ট্যাপ করলে অর্থ ও উচ্চারণ দেখাবে।", "ai", true);
 }
 const QUICK = [
  ["নিজের পরিচয় দিই", "Let's practice introducing myself. Please ask me questions one by one."],
@@ -2009,7 +2740,7 @@ async function askAI(text){
  $("send").disabled = true;
  history.push({role:"user", content: wasVoice ? "(Spoken) " + text : text});
  try{
-  const answer = await callAI([{role:"system", content:systemPrompt()}, ...history.slice(-10)], 500);
+  const answer = await callAI([{role:"system", content:systemPrompt()}, ...history.slice(-10)], 750);
   const {clean, log} = parseLog(answer);
   applyLog(log);
   history.push({role:"assistant", content: clean || answer});
